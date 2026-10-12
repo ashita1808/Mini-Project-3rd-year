@@ -1,0 +1,41 @@
+<resources>
+    <string name="app_name">CareBridge Health</string>
+    <string name="app_tagline">Post-Op Recovery Companion</string>
+    <string name="title_activity_checkin">Daily Health Check-In</string>
+    <string name="title_activity_users">Care Team &amp; Patients</string>
+
+    <!-- General Actions -->
+    <string name="action_refresh">Sync</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_settings">Device Sync</string>
+    <string name="action_submit">Submit Recovery Log</string>
+    <string name="action_register_user">Register Account</string>
+
+    <!-- Status Strings -->
+    <string name="status_connected">Synchronized with Hospital Chart</string>
+    <string name="status_disconnected">Hospital Server Offline</string>
+    <string name="status_checking">Connecting to care network...</string>
+    <string name="db_healthy">Clinical Database: Active</string>
+    <string name="db_error">Clinical Database: Error</string>
+
+    <!-- Check-In & Voice -->
+    <string name="voice_prompt_intro">Tap microphone to dictate recovery notes, or use the controls below.</string>
+    <string name="voice_listening">Listening to your notes... Speak naturally.</string>
+    <string name="voice_ready">Dictate notes to your care assistant</string>
+    <string name="pain_level_label">Pain Level (0: None to 10: Unbearable)</string>
+    <string name="meds_taken_label">Prescribed Medications Taken Today</string>
+    <string name="symptom_fever">Fever or Chills (> 100.4°F)</string>
+    <string name="symptom_sob">Shortness of breath / Chest tightness</string>
+    <string name="symptom_swelling">Incision redness / Unusual swelling</string>
+    <string name="symptoms_notes_hint">How are you feeling today? (e.g. walked comfortably, mild wound tightness...)</string>
+
+    <!-- Risk Levels -->
+    <string name="risk_low">Recovery on Track</string>
+    <string name="risk_moderate">Nurse Attention</string>
+    <string name="risk_high">Urgent Clinical Review</string>
+
+    <!-- SOS / Hotline -->
+    <string name="sos_title">Hospital Care Team Contact</string>
+    <string name="sos_message">If you are experiencing severe chest tightness, sudden shortness of breath, or emergency distress, call 112 / 911 immediately or reach your attending hospital triage.</string>
+</resources>

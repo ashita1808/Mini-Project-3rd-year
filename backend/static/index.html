@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0F766E" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>CareBridge — Post-Discharge Recovery</title>
+    <link rel="manifest" href="/static/manifest.json" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Navigation -->
+      <header class="top-nav">
+        <div class="brand-wrap">
+          <div class="brand-icon">✚</div>
+          <div>
+            <div class="brand-name">CareBridge</div>
+            <div class="brand-tag">Post-Op Recovery Companion</div>
+          </div>
+        </div>
+        <div class="nav-meta">
+          <div id="syncIndicator" class="sync-status">
+            <span id="syncDot" class="status-dot"></span>
+            <span id="syncLabel">Connected</span>
+          </div>
+          <div id="patientProfileBtn" class="user-profile-badge" title="Patient Profile">
+            <div class="avatar-initials" id="userInitials">AS</div>
+            <span class="user-name-label" id="profileName">Aarav S.</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Patient Recovery Header -->
+      <section class="patient-context-card">
+        <div class="patient-greeting">
+          <span class="date-crumb" id="currentDateStr">Monday, Oct 12 • Post-Discharge Day 4</span>
+          <h1 class="patient-title">Daily Recovery Check-In</h1>
+          <div class="care-info">Supervised by Dr. Priya Patel • St. Jude Orthopedics</div>
+        </div>
+        <div class="recovery-indicator">
+          <div class="recovery-metric">
+            <div class="recovery-metric-num">Day 4 of 14</div>
+            <div class="recovery-metric-desc">Recovery Timeline</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Segmented Navigation Tabs -->
+      <nav class="tab-switcher" role="tablist">
+        <button id="tabToday" class="tab-btn active" type="button" role="tab">Today's Check-In</button>
+        <button id="tabHistory" class="tab-btn" type="button" role="tab">Recovery History</button>
+        <button id="tabCareTeam" class="tab-btn" type="button" role="tab">Care Team &amp; Patients</button>
+        <button id="tabSync" class="tab-btn" type="button" role="tab">Device &amp; Sync</button>
+      </nav>
+
+      <!-- TAB 1: Today's Check-In -->
+      <main id="viewToday" class="tab-content active">
+        <div class="ui-card">
+          <div class="card-header-clean">
+            <div>
+              <h2 class="card-title">Daily Health Assessment</h2>
+              <p class="card-subtitle">Take 60 seconds to log your symptoms for your surgical team.</p>
+            </div>
+            <span class="sync-status">Approx. 1 min</span>
+          </div>
+
+          <form id="healthAssessmentForm">
+            <!-- Patient Name (pre-populated) -->
+            <input type="hidden" id="patientNameInput" value="Aarav Sharma" />
+
+            <!-- SECTION 1: Pain Assessment -->
+            <div class="form-section">
+              <div class="section-label">
+                <span class="label-title">Current Pain Level</span>
+                <span class="label-hint">0: None — 10: Unbearable</span>
+              </div>
+              <div class="pain-selector-grid" id="painSelectorGrid">
+                <!-- Pain buttons 0 - 10 rendered by JS -->
+              </div>
+              <div class="pain-indicator-bar">
+                <span>Mild discomfort</span>
+                <span>Moderate</span>
+                <span>Severe</span>
+              </div>
+              <div id="painSelectedCaption" class="selected-pain-caption">Pain Score: 2 / 10 • Mild &amp; Manageable</div>
+            </div>
+
+            <!-- SECTION 2: Medication Adherence -->
+            <div class="form-section">
+              <div class="med-card-row">
+                <div class="med-info-left">
+                  <span class="med-name">Post-Discharge Prescriptions</span>
+                  <span class="med-detail">Taken today's prescribed medications as directed</span>
+                </div>
+                <label class="switch-wrap">
+                  <input type="checkbox" id="medsTakenToggle" checked />
+                  <span class="slider-round"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- SECTION 3: Symptom Screener -->
+            <div class="form-section">
+              <div class="section-label">
+                <span class="label-title">Symptom Screener</span>
+                <span class="label-hint">Tap any that apply today</span>
+              </div>
+              <div class="chips-grid" id="symptomsChipsGrid">
+                <button type="button" class="chip-btn alert" data-flag="sob">Shortness of breath / Chest tightness</button>
+                <button type="button" class="chip-btn alert" data-flag="fever">Fever or chills (> 100.4°F)</button>
+                <button type="button" class="chip-btn alert" data-flag="swelling">Incision redness / Wound swelling</button>
+                <button type="button" class="chip-btn" data-flag="nausea">Mild nausea / Dizziness</button>
+                <button type="button" class="chip-btn active" data-flag="none">No new symptoms / Comfortable</button>
+              </div>
+            </div>
+
+            <!-- SECTION 4: Voice Dictation & Notes -->
+            <div class="form-section">
+              <div class="section-label">
+                <span class="label-title">Voice Notes &amp; Observations</span>
+                <span class="label-hint">Optional spoken or typed notes</span>
+              </div>
+
+              <div class="voice-recorder-bar">
+                <div class="voice-bar-top">
+                  <div>
+                    <span id="voiceStatusText" class="voice-status-text">Dictate your recovery notes directly</span>
+                    <div id="waveformIndicator" class="waveform-bars">
+                      <span class="wave-bar"></span>
+                      <span class="wave-bar"></span>
+                      <span class="wave-bar"></span>
+                      <span class="wave-bar"></span>
+                    </div>
+                  </div>
+                  <button type="button" id="btnMicToggle" class="mic-toggle-btn">
+                    <span id="micIcon">🎙️</span>
+                    <span id="micLabel">Dictate</span>
+                  </button>
+                </div>
+                <textarea
+                  id="symptomsNotesText"
+                  class="notes-input-area"
+                  rows="3"
+                  placeholder="How are you feeling today? (e.g., incision soreness improved, walked 10 minutes without assistance...)"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- SECTION 5: Clinical Triage Assessment Summary -->
+            <div id="clinicalSummaryCard" class="clinical-summary-box">
+              <div class="clinical-status-header">
+                <span id="clinicalHeadline" class="clinical-headline">Clinical Status: On Track</span>
+                <span id="clinicalBadge" class="clinical-badge">Normal Variance</span>
+              </div>
+              <p id="clinicalAdvice" class="clinical-body">
+                Your reported vitals and symptoms are consistent with expected Day 4 recovery. Continue scheduled medication regimen and gentle mobilization.
+              </p>
+            </div>
+
+            <button type="submit" id="btnSubmitCheckIn" class="btn-submit-log">
+              Submit Today's Recovery Log
+            </button>
+          </form>
+        </div>
+      </main>
+
+      <!-- TAB 2: Recovery Timeline & History -->
+      <section id="viewHistory" class="tab-content">
+        <div class="ui-card">
+          <div class="card-header-clean">
+            <div>
+              <h2 class="card-title">Recovery Progress Timeline</h2>
+              <p class="card-subtitle">Continuous historical record shared with your attending care team.</p>
+            </div>
+            <span id="logHistoryCount" class="sync-status">0 logs</span>
+          </div>
+
+          <div id="historyList" class="history-feed">
+            <div class="empty-placeholder">No recovery logs recorded yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Care Team Directory & Staff -->
+      <section id="viewCareTeam" class="tab-content">
+        <div class="ui-card">
+          <div class="card-header-clean">
+            <div>
+              <h2 class="card-title">Care Team &amp; Registered Patients</h2>
+              <p class="card-subtitle">Hospital personnel and active post-discharge patients.</p>
+            </div>
+            <button id="btnOpenNewUser" class="copy-pill-btn" type="button">+ New Account</button>
+          </div>
+
+          <div id="staffGridList" class="staff-grid">
+            <div class="empty-placeholder">Loading directory...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Device Connectivity & Sync -->
+      <section id="viewSync" class="tab-content">
+        <div class="settings-panel">
+          <h2 class="card-title" style="margin-bottom: 4px;">Device Sync &amp; Mobile Pairing</h2>
+          <p class="card-subtitle" style="margin-bottom: 20px;">Use these endpoints to run CareBridge on your physical phone or emulator.</p>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Physical Android Device (Wi-Fi)</div>
+              <div class="settings-sublabel" id="lanUrlDisplay">http://172.16.224.135:8000/frontend</div>
+            </div>
+            <button id="btnCopyLanUrl" class="copy-pill-btn" type="button">Copy Phone URL</button>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Android Studio Emulator</div>
+              <div class="settings-sublabel">http://10.0.2.2:8000 (Internal loopback)</div>
+            </div>
+            <span class="sync-status">Ready</span>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Localhost Browser</div>
+              <div class="settings-sublabel">http://127.0.0.1:8000/frontend</div>
+            </div>
+            <span class="sync-status">Active</span>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Database Health</div>
+              <div class="settings-sublabel" id="dbHealthStatus">SQLite connection operational</div>
+            </div>
+            <button id="btnManualSync" class="copy-pill-btn" type="button">Test Ping</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- User Registration Modal -->
+    <dialog id="userModal" style="border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; max-width: 420px; width: 90%; margin: auto; box-shadow: var(--shadow-md);">
+      <h3 style="font-size: 1.15rem; margin-bottom: 6px;">Register Account</h3>
+      <p style="font-size: 0.85rem; color: var(--slate-500); margin-bottom: 16px;">Add a new patient or hospital staff member.</p>
+
+      <form id="modalUserForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <input type="text" id="modalName" placeholder="Full name (e.g. Maya Chen)" required style="padding: 10px; border: 1px solid var(--border); border-radius: 8px;" />
+        <input type="email" id="modalEmail" placeholder="Email (e.g. maya@hospital.org)" required style="padding: 10px; border: 1px solid var(--border); border-radius: 8px;" />
+        <input type="password" id="modalPassword" placeholder="Password (min 6 characters)" required style="padding: 10px; border: 1px solid var(--border); border-radius: 8px;" />
+        <select id="modalRole" style="padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+          <option value="patient">Patient</option>
+          <option value="hospital_staff">Hospital Staff / Nurse</option>
+        </select>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
+          <button type="button" id="btnCancelModal" class="copy-pill-btn" style="background: transparent;">Cancel</button>
+          <button type="submit" class="btn-submit-log" style="width: auto; padding: 10px 18px;">Save Account</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
