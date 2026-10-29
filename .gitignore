@@ -1,26 +1,23 @@
-# Python environments and generated files
-.venv/
-venv/
-__pycache__/
-*.py[cod]
+# Python & Backend
+backend/venv/
+backend/.venv/
+backend/*.db
+backend/*.sqlite
+backend/*.sqlite3
+backend/.env
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/.pytest_cache/
 
-# Local configuration and data
-.env
-**/.env
-*.db
-*.sqlite
-*.sqlite3
+# Node & Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
 
-# Android build output and local signing/configuration
-.gradle/
-**/build/
-local.properties
-*.jks
-*.keystore
-
-# IDE and operating-system files
-.idea/
+# IDEs & OS
 .vscode/
-Thumbs.db
-Desktop.ini
+.idea/
 .DS_Store
+Thumbs.db

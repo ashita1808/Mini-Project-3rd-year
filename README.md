@@ -1,72 +1,181 @@
 # CareBridge AI: Automated Post-Discharge Patient Monitoring & Readmission Prevention Voice Agent
 
-CareBridge AI provides automated post-discharge patient health monitoring, clinical triage, and readmission prevention through an AI voice agent and mobile application.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg)](https://www.typescriptlang.org/)
+[![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3.svg)](https://getbootstrap.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-3-003B57.svg)](https://www.sqlite.org/)
+
+**CareBridge AI** is an end-to-end full-stack healthcare application developed as a **B.Tech CSE (AIML) College Capstone Project**. It bridges the critical 30-day post-discharge transition between inpatient hospital discharge and outpatient home recovery.
 
 ---
 
-## 🏗️ Project Architecture
+## ⚠️ Academic Prototype Disclaimer
+
+> **IMPORTANT:** This application is strictly an educational prototype built for academic demonstration.  
+> - It utilizes **synthetic, fictional patient profiles** generated via a controlled seed script.  
+> - It contains **no protected health information (PHI)**.  
+> - It does **not** claim regulatory compliance with HIPAA, DISHA, or ISO medical device standards.  
+> - It is **not** a clinical diagnostic tool. Symptom triage alerts are based on clinical heuristics designed to coordinate nursing follow-ups and emergency advisories.
+
+---
+
+## 🏗️ System Architecture
 
 ```
-carebridge AI/
-├── backend/                  # FastAPI + SQLite + SQLAlchemy Backend & PWA
-│   ├── main.py               # REST API endpoints & CORS middleware
-│   ├── models.py             # User & CheckIn database models
-│   ├── schemas.py            # Pydantic request/response schemas
-│   ├── database.py           # SQLite connection & session management
-│   ├── static/               # PWA Frontend (manifest.json, sw.js, app.js, index.html)
-│   └── requirements.txt      # Python dependencies
+carebridge-ai/
+├── frontend/                     # React 19 + Vite + TypeScript + Bootstrap 5
+│   ├── src/
+│   │   ├── components/           # Navbar, Footer, MetricCard, ProtectedRoute, LoadingSpinner
+│   │   ├── layouts/              # MainLayout with header and footer
+│   │   ├── pages/                # Landing, Patient Login/Register, Patient Dashboard, Check-in, Hospital Dashboard, Chart View
+│   │   ├── services/             # Axios API client, auth, patient, checkin, hospital, prediction services
+│   │   ├── hooks/                # useAuth context and persistent session manager
+│   │   └── types/                # TypeScript interfaces matching backend models
+│   ├── package.json
+│   ├── .env.example
+│   └── vite.config.ts
 │
-└── android/                  # Native Lightweight Kotlin Android App (~3.5 MB)
-    ├── build.gradle          # Root Gradle build script
-    ├── settings.gradle       # Android project settings
-    ├── gradlew / gradlew.bat # Gradle wrapper scripts
-    └── app/
-        ├── build.gradle      # App dependencies (OkHttp, Gson, Material 3)
-        └── src/main/
-            ├── AndroidManifest.xml
-            ├── res/          # Material 3 themes, layouts, vectors
-            └── java/com/carebridge/ai/
-                ├── CareBridgeApp.kt
-                ├── data/     # API Client & Models
-                ├── util/     # Real-time risk evaluator, preferences
-                └── ui/       # MainActivity, CheckInActivity, UsersActivity
+├── backend/                      # FastAPI + SQLite + SQLAlchemy
+│   ├── app/
+│   │   ├── main.py               # FastAPI application setup, CORS, and router registration
+│   │   ├── config.py             # Environment configuration (Pydantic / python-dotenv)
+│   │   ├── database.py           # SQLite engine, SessionLocal, Base, init_db
+│   │   ├── models.py             # SQLAlchemy models (User, Patient, CheckIn, ReviewFlag)
+│   │   ├── schemas.py            # Pydantic v2 validation models
+│   │   ├── security.py           # PBKDF2 password hashing & JWT token encoding/decoding
+│   │   ├── dependencies.py       # get_db, get_current_user, role-based access control (RBAC)
+│   │   ├── routes/               # Modular REST endpoints (auth, patients, checkins, hospital, predictions)
+│   │   └── services/             # symptom_rules, patient_service, checkin_service, readmission_model
+│   ├── ml/
+│   │   └── artifacts/            # Directory reserved for Phase 2 Random Forest trained pipeline
+│   │       └── README.md         # Instructions for exporting and integrating the trained model
+│   ├── tests/                    # Automated pytest test suite
+│   ├── seed_data.py              # Synthetic clinical dataset seeding script
+│   └── requirements.txt          # Python dependencies
+│
+└── README.md                     # Comprehensive project documentation
 ```
 
 ---
 
-## ⚡ Quick Start
+## 🚀 Quick Start Guide (Windows)
 
-### 1. Start the Backend API Server
+### Prerequisites
+1. **Python 3.10+** (ensure "Add Python to PATH" was selected during install)
+2. **Node.js v18+ and npm**
+
+---
+
+### Step 1: Start the Backend Server
+
+Open a **PowerShell** terminal in the backend directory:
+
+```powershell
+# 1. Navigate to backend
+cd "c:\Users\hp\OneDrive\Desktop\carebridge AI\backend"
+
+# 2. Activate Python virtual environment
+.\venv\Scripts\Activate.ps1
+
+# 3. (Optional) Re-seed the synthetic demonstration database
+python seed_data.py --reset
+
+# 4. Start FastAPI server with Uvicorn
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
+
+> **PowerShell Script Policy:** If `Activate.ps1` produces an execution policy error, run:
+> ```powershell
+> Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+> ```
+
+* **Backend API Root:** [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+* **Interactive Swagger Documentation:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+* **ReDoc Documentation:** [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
+
+---
+
+### Step 2: Start the Frontend Application
+
+Open a **second PowerShell** terminal in the frontend directory:
+
+```powershell
+# 1. Navigate to frontend
+cd "c:\Users\hp\OneDrive\Desktop\carebridge AI\frontend"
+
+# 2. Start Vite development server
+npm.cmd run dev
+```
+
+* **Frontend Web Application:** [http://localhost:5173/](http://localhost:5173/)
+
+---
+
+## 🔑 Demo Accounts for Faculty Presentation
+
+The system includes pre-seeded demonstration accounts with realistic clinical post-discharge scenarios:
+
+| Portal | Email | Password | Role / Clinical Scenario |
+|---|---|---|---|
+| **Hospital Staff** | `staff@carebridge.ai` | `Hospital123!` | Clinical Care Team (Triage dashboard, 7-day chart, flag review) |
+| **Patient 1** | `aarav@example.com` | `Patient123!` | Aarav Sharma (Congestive Heart Failure — Active fluid retention alert) |
+| **Patient 2** | `priya@example.com` | `Patient123!` | Priya Patel (Total Knee Replacement — Incision redness & fever alert) |
+| **Patient 3** | `rajesh@example.com` | `Patient123!` | Rajesh Kumar (CABG — Resolved medication adherence flag) |
+| **Patient 4** | `sunita@example.com` | `Patient123!` | Sunita Devi (Laparoscopic Cholecystectomy — Stable recovery) |
+
+---
+
+## 🧪 End-to-End Demonstration User Flow
+
+1. **Hospital Staff Overview:**
+   - Log in as `staff@carebridge.ai`.
+   - View the **7-day check-in activity and symptom trends chart**.
+   - Review pending triage alerts raised by clinical heuristics.
+   - Search and filter patients by condition or pending flag status.
+2. **Patient Daily Check-in:**
+   - Open an incognito browser window or log out.
+   - Log in as `aarav@example.com` or register a new patient via **New Patient Registration**.
+   - Navigate to **Start Daily Check-in**.
+   - Answer the 7 symptom questions (energy/mood, fever, pain, wound condition, swelling/weight gain, medication adherence).
+   - Click **Submit Health Check-in**. The backend persists the check-in to SQLite and evaluates symptoms.
+3. **Clinical Triage & Flag Resolution:**
+   - Switch back to the hospital staff portal.
+   - Observe the updated check-in count and review flag generated for the patient.
+   - Click **Review Flag**, enter a clinical note (e.g., *"Contacted patient; instructed on diuretic dosage"*), and save.
+   - The flag status updates to **Reviewed** in the database and updates the patient's recovery timeline.
+4. **Machine Learning Model Interface:**
+   - On any patient chart, click **Test ML Readmission Interface**.
+   - The API returns a transparent structured response indicating that the model artifact is prepared and will be integrated in Phase 2.
+
+---
+
+## 🔬 Testing & Quality Verification
+
+Run the automated backend test suite using `pytest`:
 
 ```powershell
 cd "c:\Users\hp\OneDrive\Desktop\carebridge AI\backend"
-.\venv\Scripts\Activate.ps1
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+.\venv\Scripts\pytest -v tests\test_backend.py
 ```
-- Interactive Swagger API documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- Browser & PWA Client: [http://127.0.0.1:8000/frontend](http://127.0.0.1:8000/frontend)
+
+### Verified Test Cases:
+1. `test_health_endpoint`: Checks `GET /health` status 200.
+2. `test_patient_registration_and_password_hashing`: Validates user creation, role restriction, and salted PBKDF2 hashing.
+3. `test_patient_login`: Validates JWT token generation upon valid credentials.
+4. `test_login_invalid_password_rejected`: Ensures 401 Unauthorized for incorrect passwords.
+5. `test_protected_endpoint_rejects_unauthorized`: Verifies protected endpoints reject requests without a valid bearer token.
+6. `test_checkin_submission_and_symptom_flag_generation`: Confirms check-in persistence and heuristic flag generation.
+7. `test_privacy_patient_cannot_view_another_patient`: Confirms 403 Forbidden when a patient attempts to access another patient's chart.
+8. `test_hospital_staff_dashboard_and_flag_review`: Tests real aggregation of metrics and flag review note persistence.
+9. `test_ml_readmission_prediction_not_configured`: Validates transparent status reporting when ML artifact is unconfigured.
 
 ---
 
-### 2. Run the Android App
+## 🤖 Phase 2: Integrating the Random Forest Model
 
-#### In Android Studio (Native App):
-1. Open Android Studio -> **Open an Existing Project** -> Select `android/`.
-2. Gradle syncs automatically.
-3. Select an emulator or connected phone, then click **Run (▶)**.
-4. Set backend URL in settings (default `http://10.0.2.2:8000` for Emulator, or your Wi-Fi IP for physical phone).
-
-#### Direct Mobile Browser (PWA - No Android Studio Required):
-1. Ensure your phone is connected to the same Wi-Fi.
-2. Open Chrome on Android and visit: `http://<YOUR_LAN_IP>:8000/frontend`
-3. Tap **"Add to Home Screen"** to install CareBridge AI instantly as a native-feeling app!
-
----
-
-## 📱 Android App Highlights
-
-- **🎙️ AI Voice Agent:** Built-in Android `SpeechRecognizer` and `TextToSpeech` for conversational post-discharge symptom capture.
-- **🟢🟡🔴 Readmission Risk Triage:** Dynamic clinical risk assessment (Low, Moderate, High) with immediate care recommendations.
-- **👥 Patients & Staff Directory:** Browse registered users, role-based filtering, and new account registration.
-- **🚨 Emergency Hotline:** 1-tap SOS assistance.
-- **🪶 Ultra-Lightweight Footprint:** Clean Kotlin architecture under 3.5 MB compiled binary.
+The backend is pre-wired to load a trained scikit-learn pipeline artifact without code refactoring:
+1. Train your model in scikit-learn using tabular clinical features: `age`, `fever`, `increased_pain`, `wound_redness_or_discharge`, `unusual_weight_gain_or_swelling`, `medication_adherence`, `days_post_discharge`.
+2. Save the artifact using `joblib.dump(pipeline, "backend/ml/artifacts/random_forest_readmission_v1.pkl")`.
+3. The service `app/services/readmission_model.py` automatically detects and loads the model on the next request.

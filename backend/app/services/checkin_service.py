@@ -1,0 +1,63 @@
+"""
+checkin_service.py - Manages daily post-discharge check-in processing, persistence, and rule triage.
+"""
+
+from typing import Tuple, List
+from sqlalchemy.orm import Session
+from app.models import Patient, CheckIn, ReviewFlag
+from app.schemas import CheckInCreate
+from app.services.symptom_rules import evaluate_checkin_symptoms
+
+
+def record_checkin(
+    db: Session,
+    patient: Patient,
+    checkin_in: CheckInCreate,
+) -> Tuple[CheckIn, str]:
+    """
+    Saves a daily check-in, applies clinical symptom rules, generates review flags,
+    and updates the database. Returns (checkin_model, urgent_advisory_message).
+    """
+    # 1. Evaluate symptoms using rule engine
+    flags_data, review_status, urgent_advisory = evaluate_checkin_symptoms(
+        fever=checkin_in.fever,
+        increased_pain=checkin_in.increased_pain,
+        wound_redness_or_discharge=checkin_in.wound_redness_or_discharge,
+        unusual_weight_gain_or_swelling=checkin_in.unusual_weight_gain_or_swelling,
+        medication_adherence=checkin_in.medication_adherence,
+        condition=patient.condition,
+    )
+
+    # 2. Create and persist CheckIn record
+    checkin = CheckIn(
+        patient_id=patient.id,
+        reported_mood=checkin_in.reported_mood,
+        fever=checkin_in.fever,
+        increased_pain=checkin_in.increased_pain,
+        wound_redness_or_discharge=checkin_in.wound_redness_or_discharge,
+        unusual_weight_gain_or_swelling=checkin_in.unusual_weight_gain_or_swelling,
+        medication_adherence=checkin_in.medication_adherence,
+        additional_notes=checkin_in.additional_notes,
+        review_status=review_status,
+    )
+    db.add(checkin)
+    db.flush()  # Flush to populate checkin.id for foreign keys
+
+    # 3. Create ReviewFlag records for each triggered rule
+    created_flags: List[ReviewFlag] = []
+    for flag_item in flags_data:
+        flag = ReviewFlag(
+            patient_id=patient.id,
+            checkin_id=checkin.id,
+            flag_type=flag_item.flag_type,
+            severity=flag_item.severity,
+            reason=flag_item.reason,
+            status="pending",
+        )
+        db.add(flag)
+        created_flags.append(flag)
+
+    db.commit()
+    db.refresh(checkin)
+
+    return checkin, urgent_advisory

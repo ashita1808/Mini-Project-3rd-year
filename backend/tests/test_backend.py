@@ -1,0 +1,262 @@
+"""
+test_backend.py - Automated test suite for CareBridge AI backend.
+
+Verifies:
+1. Health endpoint.
+2. Patient registration and login.
+3. Password hashing security (no plaintext).
+4. Protected routes reject unauthenticated requests.
+5. Role-based authorization & privacy (patient cannot access other patient's record).
+6. Check-in submission persists to SQLite.
+7. Symptom rules generate clinical review flags.
+8. Hospital dashboard calculates metrics from real database records.
+9. Staff review action persists in the database.
+10. ML readmission predictions endpoint returns structured 'not_configured' status.
+"""
+
+import os
+import sys
+
+# Ensure backend directory is in sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+# Set test environment before importing app modules
+os.environ["DATABASE_URL"] = "sqlite:///./test_carebridge.db"
+
+from app.database import Base, get_db
+from app.main import app
+from app.models import User, Patient, CheckIn, ReviewFlag, UserRole, FlagStatus, FlagSeverity
+from app.security import verify_password
+
+TEST_DATABASE_URL = "sqlite:///./test_carebridge.db"
+test_engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
+
+
+def override_get_db():
+    db = TestingSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+app.dependency_overrides[get_db] = override_get_db
+client = TestClient(app)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def setup_test_database():
+    """Initializes a clean isolated SQLite database for testing and tears it down afterwards."""
+    Base.metadata.drop_all(bind=test_engine)
+    Base.metadata.create_all(bind=test_engine)
+    yield
+    Base.metadata.drop_all(bind=test_engine)
+    if os.path.exists("./test_carebridge.db"):
+        try:
+            os.remove("./test_carebridge.db")
+        except Exception:
+            pass
+
+
+def test_health_endpoint():
+    """Verify GET /health returns 200 OK and healthy status."""
+    res = client.get("/health")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "healthy"
+    assert "CareBridge AI" in data["app_name"]
+
+
+def test_patient_registration_and_password_hashing():
+    """Verify patient registration creates user + profile and hashes password."""
+    payload = {
+        "name": "Test Patient",
+        "email": "test.patient@example.com",
+        "password": "SecretPassword123!",
+        "age": 45,
+        "contact": "+91 99999 11111",
+        "condition": "Coronary Artery Disease",
+        "discharge_date": "2026-10-25",
+    }
+    res = client.post("/api/auth/register", json=payload)
+    assert res.status_code == 201
+    data = res.json()
+    assert "access_token" in data
+    assert data["role"] == "patient"
+    assert data["name"] == "Test Patient"
+    assert data["patient_id"] is not None
+
+    # Check database directly for password hashing
+    db = TestingSessionLocal()
+    user = db.query(User).filter(User.email == "test.patient@example.com").first()
+    assert user is not None
+    assert user.password_hash != "SecretPassword123!"
+    assert ":" in user.password_hash  # salt:hash format
+    assert verify_password("SecretPassword123!", user.password_hash) is True
+    db.close()
+
+
+def test_patient_login():
+    """Verify login with correct credentials returns valid JWT token."""
+    res = client.post(
+        "/api/auth/login",
+        json={"email": "test.patient@example.com", "password": "SecretPassword123!"},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert "access_token" in data
+    assert data["role"] == "patient"
+
+
+def test_login_invalid_password_rejected():
+    """Verify login with wrong password is systematically rejected."""
+    res = client.post(
+        "/api/auth/login",
+        json={"email": "test.patient@example.com", "password": "WrongPassword!"},
+    )
+    assert res.status_code == 401
+
+
+def test_protected_endpoint_rejects_unauthorized():
+    """Verify protected endpoints return 401 when no token is supplied."""
+    res = client.get("/api/patients/me")
+    assert res.status_code == 401
+
+
+def test_checkin_submission_and_symptom_flag_generation():
+    """Verify check-in submission persists to DB and triggers symptom safety flags."""
+    # Login as patient
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": "test.patient@example.com", "password": "SecretPassword123!"},
+    )
+    token = login_res.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Submit check-in reporting wound redness and fever
+    checkin_payload = {
+        "reported_mood": "poor",
+        "fever": True,
+        "increased_pain": True,
+        "wound_redness_or_discharge": True,
+        "unusual_weight_gain_or_swelling": False,
+        "medication_adherence": True,
+        "additional_notes": "Surgical incision is leaking slightly.",
+    }
+    res = client.post("/api/checkins", json=checkin_payload, headers=headers)
+    assert res.status_code == 201
+    data = res.json()
+    assert data["review_status"] == "flagged"
+    assert "urgent_advisory" in data
+    assert len(data["flags"]) >= 2  # wound_concern and fever_detected
+
+    flag_types = [f["flag_type"] for f in data["flags"]]
+    assert "wound_concern" in flag_types
+    assert "fever_detected" in flag_types
+
+
+def test_privacy_patient_cannot_view_another_patient():
+    """Verify patient A cannot view patient B's record (403 Forbidden)."""
+    # Register patient B
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Patient B",
+            "email": "patient.b@example.com",
+            "password": "Password123!",
+            "age": 60,
+            "condition": "Total Hip Replacement",
+            "discharge_date": "2026-10-20",
+        },
+    )
+
+    # Login as Patient A
+    login_a = client.post(
+        "/api/auth/login",
+        json={"email": "test.patient@example.com", "password": "SecretPassword123!"},
+    )
+    token_a = login_a.json()["access_token"]
+
+    # Attempt to access Patient B's record (ID: 2)
+    res = client.get("/api/patients/2", headers={"Authorization": f"Bearer {token_a}"})
+    assert res.status_code == 403
+
+
+def test_hospital_staff_dashboard_and_flag_review():
+    """Verify hospital staff can view real metrics and resolve review flags."""
+    # Create staff user in test database
+    db = TestingSessionLocal()
+    from app.security import hash_password
+    staff = User(
+        email="doctor@hospital.org",
+        password_hash=hash_password("Doctor123!"),
+        role=UserRole.HOSPITAL_STAFF,
+    )
+    db.add(staff)
+    db.commit()
+    db.close()
+
+    # Login as hospital staff
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": "doctor@hospital.org", "password": "Doctor123!"},
+    )
+    assert login_res.status_code == 200
+    token = login_res.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Fetch dashboard metrics
+    dash_res = client.get("/api/hospital/dashboard", headers=headers)
+    assert dash_res.status_code == 200
+    dash_data = dash_res.json()
+    assert dash_data["total_patients"] >= 2
+    assert dash_data["checkins_completed"] >= 1
+    assert dash_data["pending_flags"] >= 2
+    assert "activity_chart" in dash_data
+
+    # Review first flag
+    flags_res = client.get("/api/hospital/flags", headers=headers)
+    assert flags_res.status_code == 200
+    flags = flags_res.json()
+    assert len(flags) > 0
+    flag_to_review = flags[0]
+
+    patch_res = client.patch(
+        f"/api/hospital/flags/{flag_to_review['id']}",
+        json={
+            "review_note": "Doctor reviewed incision image. Prescribed oral augmentin.",
+            "status": "reviewed",
+        },
+        headers=headers,
+    )
+    assert patch_res.status_code == 200
+    updated_flag = patch_res.json()
+    assert updated_flag["status"] == "reviewed"
+    assert updated_flag["reviewed_by"] == "doctor@hospital.org"
+    assert "Doctor reviewed" in updated_flag["review_note"]
+
+
+def test_ml_readmission_prediction_not_configured():
+    """Verify ML readmission endpoint returns transparent 'not_configured' status."""
+    payload = {
+        "age": 68,
+        "condition": "Congestive Heart Failure",
+        "days_post_discharge": 4,
+        "fever": True,
+        "increased_pain": True,
+        "wound_redness_or_discharge": False,
+        "unusual_weight_gain_or_swelling": True,
+        "medication_adherence": False,
+    }
+    res = client.post("/api/predictions/readmission", json=payload)
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "not_configured"
+    assert data["risk_score"] is None
+    assert "ml/artifacts" in data["message"]
