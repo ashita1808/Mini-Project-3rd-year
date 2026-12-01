@@ -1,0 +1,97 @@
+language,source_text,english_text,split
+hindi,आज मुझे बुखार है।,I have a fever today.,train
+hindi,मुझे दो दिनों से बुखार है।,I have had a fever for two days.,train
+hindi,मुझे खांसी है।,I have a cough.,train
+hindi,मुझे सांस लेने में परेशानी हो रही है।,I am having trouble breathing.,train
+hindi,मेरे सीने में दर्द है।,My chest hurts.,dev
+hindi,मेरा दर्द बढ़ रहा है।,My pain is getting worse.,train
+hindi,मेरे घाव के आसपास लालिमा है।,The area around my wound is red.,train
+hindi,मेरे घाव से तरल निकल रहा है।,Fluid is coming from my wound.,train
+hindi,मेरे पैरों में सूजन है।,My legs are swollen.,train
+hindi,कल से मेरा वजन बढ़ गया है।,I have gained weight since yesterday.,dev
+hindi,मैंने आज अपनी दवा ली।,I took my medicine today.,train
+hindi,मैंने आज अपनी दवा नहीं ली।,I missed my medicine today.,train
+hindi,मुझे कमजोरी और थकान महसूस हो रही है।,I feel weak and tired.,train
+hindi,आज मैं बेहतर महसूस कर रहा हूँ।,I feel better today.,train
+hindi,मेरे सिर में दर्द है।,I have a headache.,dev
+hindi,मुझे चक्कर आ रहे हैं।,I feel dizzy.,train
+hindi,मुझे मतली हो रही है और उल्टी हुई है।,I feel nauseated and have vomited.,train
+hindi,मुझे बुखार नहीं है।,I do not have a fever.,train
+hindi,मेरी सूजन बढ़ रही है।,My swelling is getting worse.,train
+hindi,मेरे सर्जरी के घाव के पास दर्द है।,I have pain near my surgical wound.,dev
+hindi,मेरे पेट में दर्द है।,My stomach hurts.,train
+hindi,मुझे ठंड लग रही है और कंपकंपी हो रही है।,I feel cold and am shivering.,train
+hindi,मैंने आज डॉक्टर द्वारा लिखी गई सभी दवाएं लीं।,I took all my prescribed medicines today.,train
+hindi,मैं कल रात सो नहीं सका।,I could not sleep last night.,train
+marathi,मला आज ताप आहे।,I have a fever today.,train
+marathi,मला दोन दिवसांपासून ताप आहे।,I have had a fever for two days.,train
+marathi,मला खोकला आहे।,I have a cough.,train
+marathi,मला श्वास घेण्यास त्रास होत आहे।,I am having trouble breathing.,train
+marathi,माझ्या छातीत दुखत आहे।,My chest hurts.,dev
+marathi,माझी वेदना वाढत आहे।,My pain is getting worse.,train
+marathi,माझ्या जखमेभोवती लालसरपणा आहे।,The area around my wound is red.,train
+marathi,माझ्या जखमेतून द्रव येत आहे।,Fluid is coming from my wound.,train
+marathi,माझ्या पायांना सूज आली आहे।,My legs are swollen.,train
+marathi,कालपासून माझे वजन वाढले आहे।,I have gained weight since yesterday.,dev
+marathi,मी आज माझे औषध घेतले।,I took my medicine today.,train
+marathi,मी आज माझे औषध घेतले नाही।,I missed my medicine today.,train
+marathi,मला अशक्तपणा आणि थकवा जाणवत आहे।,I feel weak and tired.,train
+marathi,आज मला बरे वाटत आहे।,I feel better today.,train
+marathi,माझे डोके दुखत आहे।,I have a headache.,dev
+marathi,मला चक्कर येत आहे।,I feel dizzy.,train
+marathi,मला मळमळ होत आहे आणि उलटी झाली आहे।,I feel nauseated and have vomited.,train
+marathi,मला ताप नाही।,I do not have a fever.,train
+marathi,माझी सूज वाढत आहे।,My swelling is getting worse.,train
+marathi,माझ्या शस्त्रक्रियेच्या जखमेच्या जवळ दुखत आहे।,I have pain near my surgical wound.,dev
+marathi,माझ्या पोटात दुखत आहे।,My stomach hurts.,train
+marathi,मला थंडी वाजत आहे आणि हुडहुडी भरली आहे।,I feel cold and am shivering.,train
+marathi,मी आज डॉक्टरांनी सांगितलेली सर्व औषधे घेतली।,I took all my prescribed medicines today.,train
+marathi,काल रात्री मला झोप आली नाही।,I could not sleep last night.,train
+bengali,আজ আমার জ্বর আছে।,I have a fever today.,train
+bengali,দুই দিন ধরে আমার জ্বর আছে।,I have had a fever for two days.,train
+bengali,আমার কাশি আছে।,I have a cough.,train
+bengali,আমার শ্বাস নিতে কষ্ট হচ্ছে।,I am having trouble breathing.,train
+bengali,আমার বুকে ব্যথা হচ্ছে।,My chest hurts.,dev
+bengali,আমার ব্যথা বাড়ছে।,My pain is getting worse.,train
+bengali,আমার ক্ষতের চারপাশে লালচে ভাব আছে।,The area around my wound is red.,train
+bengali,আমার ক্ষত থেকে তরল বের হচ্ছে।,Fluid is coming from my wound.,train
+bengali,আমার পা ফুলে গেছে।,My legs are swollen.,train
+bengali,গতকাল থেকে আমার ওজন বেড়েছে।,I have gained weight since yesterday.,dev
+bengali,আমি আজ আমার ওষুধ খেয়েছি।,I took my medicine today.,train
+bengali,আমি আজ আমার ওষুধ খাইনি।,I missed my medicine today.,train
+bengali,আমার দুর্বল ও ক্লান্ত লাগছে।,I feel weak and tired.,train
+bengali,আজ আমি ভালো বোধ করছি।,I feel better today.,train
+bengali,আমার মাথা ব্যথা করছে।,I have a headache.,dev
+bengali,আমার মাথা ঘুরছে।,I feel dizzy.,train
+bengali,আমার বমি বমি ভাব হচ্ছে এবং বমি হয়েছে।,I feel nauseated and have vomited.,train
+bengali,আমার জ্বর নেই।,I do not have a fever.,train
+bengali,আমার ফোলা বাড়ছে।,My swelling is getting worse.,train
+bengali,আমার অস্ত্রোপচারের ক্ষতের কাছে ব্যথা হচ্ছে।,I have pain near my surgical wound.,dev
+bengali,আমার পেটে ব্যথা করছে।,My stomach hurts.,train
+bengali,আমার ঠান্ডা লাগছে এবং কাঁপুনি হচ্ছে।,I feel cold and am shivering.,train
+bengali,আমি আজ চিকিৎসকের দেওয়া সব ওষুধ খেয়েছি।,I took all my prescribed medicines today.,train
+bengali,গত রাতে আমি ঘুমাতে পারিনি।,I could not sleep last night.,train
+tamil,எனக்கு இன்று காய்ச்சல் உள்ளது.,I have a fever today.,train
+tamil,எனக்கு இரண்டு நாட்களாக காய்ச்சல் உள்ளது.,I have had a fever for two days.,train
+tamil,எனக்கு இருமல் உள்ளது.,I have a cough.,train
+tamil,எனக்கு மூச்சு விடுவதில் சிரமம் உள்ளது.,I am having trouble breathing.,train
+tamil,என் மார்பில் வலி உள்ளது.,My chest hurts.,dev
+tamil,என் வலி அதிகரித்து வருகிறது.,My pain is getting worse.,train
+tamil,என் காயத்தைச் சுற்றி சிவப்பு உள்ளது.,The area around my wound is red.,train
+tamil,என் காயத்திலிருந்து திரவம் வருகிறது.,Fluid is coming from my wound.,train
+tamil,என் கால்களில் வீக்கம் உள்ளது.,My legs are swollen.,train
+tamil,நேற்றிலிருந்து என் எடை அதிகரித்துள்ளது.,I have gained weight since yesterday.,dev
+tamil,நான் இன்று என் மருந்தை எடுத்துக்கொண்டேன்.,I took my medicine today.,train
+tamil,நான் இன்று என் மருந்தை எடுத்துக்கொள்ளவில்லை.,I missed my medicine today.,train
+tamil,எனக்கு பலவீனமாகவும் சோர்வாகவும் இருக்கிறது.,I feel weak and tired.,train
+tamil,இன்று நான் நன்றாக உணர்கிறேன்.,I feel better today.,train
+tamil,எனக்கு தலைவலி உள்ளது.,I have a headache.,dev
+tamil,எனக்கு தலைச்சுற்றல் உள்ளது.,I feel dizzy.,train
+tamil,"எனக்கு குமட்டல் உள்ளது, மேலும் வாந்தி எடுத்தேன்.",I feel nauseated and have vomited.,train
+tamil,எனக்கு காய்ச்சல் இல்லை.,I do not have a fever.,train
+tamil,என் வீக்கம் அதிகரித்து வருகிறது.,My swelling is getting worse.,train
+tamil,என் அறுவை சிகிச்சைக் காயத்தின் அருகில் வலி உள்ளது.,I have pain near my surgical wound.,dev
+tamil,என் வயிற்றில் வலி உள்ளது.,My stomach hurts.,train
+tamil,எனக்கு குளிராகவும் நடுக்கமாகவும் இருக்கிறது.,I feel cold and am shivering.,train
+tamil,மருத்துவர் பரிந்துரைத்த எல்லா மருந்துகளையும் இன்று எடுத்துக்கொண்டேன்.,I took all my prescribed medicines today.,train
+tamil,நேற்று இரவு என்னால் தூங்க முடியவில்லை.,I could not sleep last night.,train

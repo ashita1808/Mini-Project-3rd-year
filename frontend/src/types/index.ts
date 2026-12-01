@@ -43,7 +43,15 @@ export interface CheckIn {
   wound_redness_or_discharge: boolean;
   unusual_weight_gain_or_swelling: boolean;
   medication_adherence: boolean;
+  original_notes?: string | null;
+  detected_language?: string;
+  language_name?: string;
   additional_notes?: string;
+  english_translation?: string | null;
+  translation_status?: 'translated' | 'not_required' | 'failed';
+  translation_error?: string | null;
+  patient_name?: string;
+  patient_code?: string;
   submitted_at: string;
   review_status: string;
   flags?: ReviewFlag[];
@@ -57,6 +65,7 @@ export interface CheckInInput {
   wound_redness_or_discharge: boolean;
   unusual_weight_gain_or_swelling: boolean;
   medication_adherence: boolean;
+  patient_language: 'hindi' | 'marathi' | 'bengali' | 'tamil' | 'english';
   additional_notes?: string;
 }
 

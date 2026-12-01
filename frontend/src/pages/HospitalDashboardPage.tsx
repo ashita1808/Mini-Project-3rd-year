@@ -102,7 +102,17 @@ export const HospitalDashboardPage: React.FC = () => {
   }
 
   return (
-    <div className="container py-2">
+    <div className="hospital-workspace">
+      <aside className="hospital-sidebar" aria-label="Hospital dashboard sections">
+        <div className="hospital-sidebar-label">Workspace</div>
+        <a href="#overview"><i className="bi bi-grid-1x2" /> Overview</a>
+        <a href="#activity"><i className="bi bi-activity" /> Recovery trends</a>
+        <a href="#messages"><i className="bi bi-chat-left-text" /> Patient messages</a>
+        <a href="#alerts"><i className="bi bi-bell" /> Alerts & flags</a>
+        <a href="#patients"><i className="bi bi-people" /> Patient directory</a>
+      </aside>
+      <main className="hospital-main">
+        <div className="container py-2">
       {errorMessage && (
         <div className="alert alert-danger shadow-sm mb-4">
           <h6 className="alert-heading fw-bold mb-1">Server Communication Error</h6>
@@ -111,11 +121,12 @@ export const HospitalDashboardPage: React.FC = () => {
       )}
 
       {/* Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div id="overview" className="d-flex justify-content-between align-items-center mb-4 hospital-section">
         <div>
-          <h2 className="fw-bold mb-1">Clinical Triage & Readmission Surveillance</h2>
+          <span className="eyebrow">Care team workspace</span>
+          <h1 className="fw-bold mb-1 mt-2">Recovery overview</h1>
           <p className="text-muted small mb-0">
-            Real-time monitoring of post-discharge cohorts and rule-triggered clinical flags
+            A live view of enrolled patients, check-ins, and follow-up priorities.
           </p>
         </div>
       </div>
@@ -124,7 +135,7 @@ export const HospitalDashboardPage: React.FC = () => {
       <div className="row g-3 mb-4">
         <div className="col-sm-6 col-lg-3">
           <MetricCard
-            title="Total Registered Patients"
+            title="Patients Monitored"
             value={dashboard?.total_patients ?? 0}
             subtitle="Enrolled in remote monitoring"
             icon="bi-people-fill"
@@ -162,7 +173,7 @@ export const HospitalDashboardPage: React.FC = () => {
 
       {/* Chart.js 7-Day Activity Section */}
       {dashboard?.activity_chart && dashboard.activity_chart.labels?.length > 0 && (
-        <div className="card shadow-sm border-0 rounded-4 p-4 bg-white mb-4">
+        <section id="activity" className="hospital-section">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <div>
               <h5 className="fw-bold mb-0">Post-Discharge Activity & Flag Trends (Past 7 Days)</h5>
@@ -188,11 +199,83 @@ export const HospitalDashboardPage: React.FC = () => {
               }}
             />
           </div>
-        </div>
+        </section>
       )}
 
+      <section id="messages" className="hospital-section">
+        <div className="mb-3">
+          <h5 className="fw-bold mb-0">Recent Patient Messages</h5>
+          <small className="text-muted">
+            Compare the submitted message with its English translation. Verify machine translations before clinical decisions.
+          </small>
+        </div>
+        {!dashboard?.recent_checkins?.length ? (
+          <div className="text-center py-4 text-muted small">No patient messages recorded yet.</div>
+        ) : (
+          <div className="table-responsive">
+            <table className="table table-hover align-middle mb-0">
+              <thead className="table-light small">
+                <tr>
+                  <th>Patient</th>
+                  <th>Submitted</th>
+                  <th>Original message & language</th>
+                  <th>English translation</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dashboard.recent_checkins.map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      <strong>{item.patient_name || 'Patient'}</strong>
+                      <span className="text-muted small d-block">{item.patient_code || `ID ${item.patient_id}`}</span>
+                    </td>
+                    <td className="small text-nowrap">
+                      {new Date(item.submitted_at).toLocaleString([], {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}
+                    </td>
+                    <td className="message-cell">
+                      {item.original_notes ? (
+                        <>
+                          <span className="badge bg-light text-dark border mb-1">
+                            {item.language_name || item.detected_language}
+                          </span>
+                          <div style={{ whiteSpace: 'pre-wrap' }}>{item.original_notes}</div>
+                        </>
+                      ) : (
+                        <span className="text-muted small">No message provided</span>
+                      )}
+                    </td>
+                    <td className="message-cell">
+                      {item.translation_status === 'translated' && item.english_translation ? (
+                        <>
+                          <span className="badge bg-info-subtle text-info-emphasis mb-1">
+                            Machine-generated translation
+                          </span>
+                          <div>{item.english_translation}</div>
+                          <small className="text-muted">
+                            Clinical staff must verify before making clinical decisions.
+                          </small>
+                        </>
+                      ) : item.translation_status === 'failed' ? (
+                        <span className="text-warning-emphasis small">
+                          Translation {item.translation_error ? `failed: ${item.translation_error}` : 'failed'}; original retained.
+                        </span>
+                      ) : (
+                        <span className="text-muted small">Not required or unavailable for this record.</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       {/* Pending Triage Flags Table */}
-      <div className="card shadow-sm border-0 rounded-4 p-4 bg-white mb-4">
+      <section id="alerts" className="hospital-section">
         <div className="d-flex justify-content-between align-items-center mb-3">
           <div>
             <h5 className="fw-bold mb-0">Active Symptom Review Flags</h5>
@@ -276,10 +359,10 @@ export const HospitalDashboardPage: React.FC = () => {
             </table>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Patient Directory with Search and Filter */}
-      <div className="card shadow-sm border-0 rounded-4 p-4 bg-white">
+      <section id="patients" className="hospital-section">
         <div className="row gy-3 align-items-center mb-3">
           <div className="col-md-6">
             <h5 className="fw-bold mb-0">Enrolled Post-Discharge Patients</h5>
@@ -346,11 +429,9 @@ export const HospitalDashboardPage: React.FC = () => {
                     <td className="small">{p.discharge_date}</td>
                     <td>
                       {p.pending_flags_count > 0 ? (
-                        <span className="badge bg-danger">
-                          {p.pending_flags_count} Pending
-                        </span>
+                        <span className="risk-pill high"><i className="bi bi-exclamation-circle" /> {p.pending_flags_count} pending</span>
                       ) : (
-                        <span className="badge bg-success-subtle text-success">Clear</span>
+                        <span className="risk-pill clear"><i className="bi bi-check-circle" /> Clear</span>
                       )}
                     </td>
                     <td>
@@ -367,7 +448,9 @@ export const HospitalDashboardPage: React.FC = () => {
             </table>
           </div>
         )}
-      </div>
+      </section>
+        </div>
+      </main>
 
       {/* Review Flag Modal Dialog */}
       {selectedFlag && (

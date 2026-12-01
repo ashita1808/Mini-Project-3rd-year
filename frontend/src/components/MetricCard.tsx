@@ -16,7 +16,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   variant = 'primary',
 }) => {
   return (
-    <div className="card shadow-sm border-0 h-100">
+    <div className="card dashboard-metric h-100">
       <div className="card-body d-flex align-items-center justify-content-between p-3">
         <div>
           <span className="text-muted small fw-semibold text-uppercase tracking-wider">

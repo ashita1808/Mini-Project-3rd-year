@@ -4,8 +4,9 @@ schemas.py - Pydantic models for request validation and response serialization i
 
 from datetime import datetime
 from typing import List, Optional, Any
-from pydantic import BaseModel, EmailStr, Field, ConfigDict
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, computed_field, field_validator
 from app.models import UserRole, FlagSeverity, FlagStatus
+from app.translation import normalize_language
 
 
 # -----------------------------------------------------------------------------
@@ -92,7 +93,16 @@ class CheckInCreate(BaseModel):
     wound_redness_or_discharge: bool = Field(default=False, description="Redness, swelling, or drainage from wound site")
     unusual_weight_gain_or_swelling: bool = Field(default=False, description="Sudden weight gain or leg/ankle swelling")
     medication_adherence: bool = Field(default=True, description="Followed prescribed medication schedule")
-    additional_notes: Optional[str] = Field(None, max_length=1000, description="Any other notes for care team")
+    patient_language: str = Field(
+        default="auto",
+        description="Selected message language: hindi, marathi, bengali, tamil, or english",
+    )
+    additional_notes: Optional[str] = Field(None, max_length=1000, description="Notes in any Indian language or English")
+
+    @field_validator("patient_language")
+    @classmethod
+    def validate_patient_language(cls, value: str) -> str:
+        return normalize_language(value)
 
 
 class CheckInResponse(BaseModel):
@@ -104,11 +114,43 @@ class CheckInResponse(BaseModel):
     wound_redness_or_discharge: bool
     unusual_weight_gain_or_swelling: bool
     medication_adherence: bool
+    original_notes: Optional[str] = None
+    detected_language: Optional[str] = "en"
     additional_notes: Optional[str] = None
+    english_translation: Optional[str] = None
+    translation_status: str = "not_required"
+    translation_error: Optional[str] = None
+    patient_name: Optional[str] = None
+    patient_code: Optional[str] = None
     submitted_at: datetime
     review_status: str
     flags: List[ReviewFlagResponse] = []
     urgent_advisory: Optional[str] = None
+
+    @computed_field
+    @property
+    def language_name(self) -> str:
+        indic_map = {
+            "hi": "Hindi (हिन्दी)",
+            "hindi": "Hindi",
+            "ta": "Tamil (தமிழ்)",
+            "tamil": "Tamil",
+            "te": "Telugu (తెలుగు)",
+            "bn": "Bengali (বাংলা)",
+            "bengali": "Bengali",
+            "mr": "Marathi (मराठी)",
+            "marathi": "Marathi",
+            "english": "English",
+            "gu": "Gujarati (ગુજરાતી)",
+            "kn": "Kannada (ಕನ್ನಡ)",
+            "ml": "Malayalam (മലയാളം)",
+            "pa": "Punjabi (ਪੰਜਾਬੀ)",
+            "ur": "Urdu (اردو)",
+            "or": "Odia (ଓଡ଼ିଆ)",
+            "as": "Assamese (অসমীয়া)",
+            "en": "English",
+        }
+        return indic_map.get(self.detected_language or "en", "English")
 
     model_config = ConfigDict(from_attributes=True)
 

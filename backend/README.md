@@ -79,6 +79,10 @@ Copy-Item .env.example .env
 copy .env.example .env
 ```
 
+Check-in translation uses an offline phrasebook in `ml/data/synthetic_health_parallel.csv`; it makes no translation API calls and needs no model download. It supports the listed Hindi, Marathi, Bengali, and Tamil demo sentences only. The check-in page has a **Use offline demo sentence** button to fill a supported example. Unlisted text is saved in its original form and is explicitly marked untranslated.
+
+The phrasebook contains only synthetic example sentences, not patient records. It is an educational demo, not a general-purpose translator or a clinically validated tool; staff must verify translations.
+
 ### 5. Install Dependencies
 
 Install the lightweight packages specified in `requirements.txt`:

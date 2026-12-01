@@ -338,10 +338,27 @@ export const PatientDetailsPage: React.FC = () => {
                     )}
                 </div>
 
-                {item.additional_notes && (
-                  <p className="small text-muted bg-light p-2 rounded mb-0 fst-italic">
-                    "{item.additional_notes}"
-                  </p>
+                {item.original_notes && (
+                  <div className="small bg-light p-2 rounded">
+                    <div>
+                      <strong>Original ({item.language_name || item.detected_language}):</strong>
+                      <p className="mb-1 mt-1" style={{ whiteSpace: 'pre-wrap' }}>{item.original_notes}</p>
+                    </div>
+                    {item.translation_status === 'translated' && item.english_translation && (
+                      <div>
+                        <strong>Machine-generated English translation:</strong>
+                        <p className="mb-1 mt-1">{item.english_translation}</p>
+                        <span className="text-muted">
+                          Clinical staff should verify this translation before clinical decisions.
+                        </span>
+                      </div>
+                    )}
+                    {item.translation_status === 'failed' && (
+                      <span className="text-warning-emphasis">
+                        Translation unavailable; original message was retained.
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
             ))}

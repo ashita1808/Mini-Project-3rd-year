@@ -10,6 +10,7 @@ Defines database entities:
 
 from datetime import datetime, timezone
 import enum
+from typing import Optional
 from sqlalchemy import (
     Column,
     Integer,
@@ -116,7 +117,13 @@ class CheckIn(Base):
     wound_redness_or_discharge = Column(Boolean, nullable=False, default=False)
     unusual_weight_gain_or_swelling = Column(Boolean, nullable=False, default=False)
     medication_adherence = Column(Boolean, nullable=False, default=True)
+    original_notes = Column(String(1000), nullable=True)
+    detected_language = Column(String(50), nullable=False, default="en")
     additional_notes = Column(String(1000), nullable=True)
+    translation_status = Column(
+        String(20), nullable=False, default="not_required", server_default="not_required"
+    )
+    translation_error = Column(String(300), nullable=True)
 
     submitted_at = Column(
         DateTime(timezone=True),
@@ -133,6 +140,19 @@ class CheckIn(Base):
         cascade="all, delete-orphan",
         order_by="desc(ReviewFlag.created_at)",
     )
+
+    @property
+    def english_translation(self) -> Optional[str]:
+        """Expose the translated notes under an explicit API field name."""
+        return self.additional_notes
+
+    @property
+    def patient_name(self) -> Optional[str]:
+        return self.patient.name if self.patient else None
+
+    @property
+    def patient_code(self) -> Optional[str]:
+        return self.patient.patient_id if self.patient else None
 
     def __repr__(self) -> str:
         return f"<CheckIn id={self.id} patient_id={self.patient_id} status='{self.review_status}'>"

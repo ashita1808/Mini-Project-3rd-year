@@ -219,6 +219,11 @@ def test_hospital_staff_dashboard_and_flag_review():
     assert dash_data["checkins_completed"] >= 1
     assert dash_data["pending_flags"] >= 2
     assert "activity_chart" in dash_data
+    latest_message = dash_data["recent_checkins"][0]
+    assert latest_message["patient_name"] == "Test Patient"
+    assert latest_message["patient_code"]
+    assert latest_message["original_notes"] == "Surgical incision is leaking slightly."
+    assert latest_message["english_translation"] == "Surgical incision is leaking slightly."
 
     # Review first flag
     flags_res = client.get("/api/hospital/flags", headers=headers)

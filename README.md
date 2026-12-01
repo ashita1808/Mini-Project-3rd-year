@@ -173,6 +173,12 @@ cd "c:\Users\hp\OneDrive\Desktop\carebridge AI\backend"
 
 ---
 
+## 🌐 Multilingual Check-in Translation
+
+Check-in translation uses a small offline phrasebook of synthetic Hindi, Marathi, Bengali, and Tamil medical sentences—no translation API or model download is required. Only the listed phrases translate; other notes remain saved in their original language and are marked untranslated. This is a demo, not a general or clinically validated translator. See [backend/README.md](./backend/README.md).
+
+---
+
 ## 🤖 Phase 2: Integrating the Random Forest Model
 
 The backend is pre-wired to load a trained scikit-learn pipeline artifact without code refactoring:

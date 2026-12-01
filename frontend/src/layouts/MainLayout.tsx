@@ -5,9 +5,9 @@ import { Footer } from '../components/Footer';
 
 export const MainLayout: React.FC = () => {
   return (
-    <div className="d-flex flex-column min-vh-100 bg-body-tertiary">
+    <div className="app-shell d-flex flex-column min-vh-100">
       <Navbar />
-      <main className="flex-grow-1 py-4">
+      <main className="app-main flex-grow-1">
         <Outlet />
       </main>
       <Footer />
