@@ -24,17 +24,6 @@ interface VoiceRecognition extends EventTarget {
 
 type VoiceRecognitionConstructor = new () => VoiceRecognition;
 
-const OFFLINE_TRANSLATION_EXAMPLES: Record<
-  CheckInInput['patient_language'],
-  string
-> = {
-  hindi: 'आज मुझे बुखार है।',
-  marathi: 'मला आज ताप आहे।',
-  bengali: 'আজ আমার জ্বর আছে।',
-  tamil: 'எனக்கு இன்று காய்ச்சல் உள்ளது.',
-  english: 'I have a fever today.',
-};
-
 declare global {
   interface Window {
     SpeechRecognition?: VoiceRecognitionConstructor;
@@ -283,7 +272,7 @@ export const DailyCheckInPage: React.FC = () => {
                   {submittedCheckin.translation_status === 'translated' && (
                     <div className="mb-2">
                       <strong className="small">
-                        Offline demo English translation:
+                        English translation:
                       </strong>
 
                       <p className="mb-0 mt-1">
@@ -309,9 +298,6 @@ export const DailyCheckInPage: React.FC = () => {
                     </div>
                   )}
 
-                  <small className="text-muted">
-                    This offline demo only translates listed sample sentences. Clinical staff must verify translations.
-                  </small>
                 </div>
               )}
 
@@ -732,27 +718,11 @@ export const DailyCheckInPage: React.FC = () => {
                   id="additional-notes"
                   className="form-control"
                   rows={3}
-                  placeholder={OFFLINE_TRANSLATION_EXAMPLES[patientLanguage]}
+                  placeholder="Type your message here..."
                   value={additionalNotes}
                   onChange={(e) => setAdditionalNotes(e.target.value)}
                   maxLength={1000}
                 ></textarea>
-
-                <button
-                  type="button"
-                  className="btn btn-link btn-sm px-0"
-                  onClick={() =>
-                    setAdditionalNotes(
-                      OFFLINE_TRANSLATION_EXAMPLES[patientLanguage]
-                    )
-                  }
-                >
-                  Use offline demo sentence
-                </button>
-                <small className="text-muted d-block">
-                  Offline demo only translates its listed synthetic sentences. Other
-                  text is saved in its original language without translation.
-                </small>
 
                 {voiceStatus && (
                   <small
@@ -774,8 +744,7 @@ export const DailyCheckInPage: React.FC = () => {
 
                 <small className="text-muted">
                   Voice is transcribed by your browser; audio is not saved.
-                  Review the transcript before submitting.                   English demo translations use a local phrasebook and must be
-                  verified by clinical staff.
+                  Review the transcript before submitting.
                 </small>
               </div>
 
