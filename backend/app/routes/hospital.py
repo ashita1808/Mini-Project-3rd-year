@@ -9,9 +9,18 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, desc
 
 from app.database import get_db
-from app.models import User, Patient, CheckIn, ReviewFlag, FlagSeverity, FlagStatus
+from app.models import (
+    Hospital,
+    User,
+    Patient,
+    CheckIn,
+    ReviewFlag,
+    FlagSeverity,
+    FlagStatus,
+)
 from app.schemas import (
     HospitalDashboardStats,
+    HospitalProfileResponse,
     PatientResponse,
     ReviewFlagResponse,
     ReviewFlagUpdate,
@@ -20,6 +29,37 @@ from app.dependencies import require_hospital_staff
 from app.services.patient_service import enrich_patient_summary
 
 router = APIRouter(prefix="/api/hospital", tags=["Hospital Staff"])
+
+
+def _hospital_id(current_user: User) -> int:
+    if current_user.hospital_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This hospital staff account is not associated with a hospital.",
+        )
+    return current_user.hospital_id
+
+
+@router.get(
+    "/profile",
+    response_model=HospitalProfileResponse,
+    summary="Get Hospital Name and Patient Invite Code",
+)
+def get_hospital_profile(
+    current_user: User = Depends(require_hospital_staff),
+    db: Session = Depends(get_db),
+):
+    hospital = (
+        db.query(Hospital)
+        .filter(Hospital.id == _hospital_id(current_user))
+        .first()
+    )
+    if not hospital:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Hospital profile not found.",
+        )
+    return {"name": hospital.name, "invite_code": hospital.invite_code}
 
 
 @router.get(
@@ -39,19 +79,35 @@ def get_hospital_dashboard(
     - High-severity alerts
     - Real 7-day activity chart aggregation
     """
-    total_patients = db.query(func.count(Patient.id)).scalar() or 0
-    checkins_completed = db.query(func.count(CheckIn.id)).scalar() or 0
+    hospital_id = _hospital_id(current_user)
+    total_patients = (
+        db.query(func.count(Patient.id))
+        .filter(Patient.hospital_id == hospital_id)
+        .scalar()
+        or 0
+    )
+    checkins_completed = (
+        db.query(func.count(CheckIn.id))
+        .join(Patient, CheckIn.patient_id == Patient.id)
+        .filter(Patient.hospital_id == hospital_id)
+        .scalar()
+        or 0
+    )
     pending_flags = (
         db.query(func.count(ReviewFlag.id))
+        .join(Patient, ReviewFlag.patient_id == Patient.id)
         .filter(ReviewFlag.status == FlagStatus.PENDING)
+        .filter(Patient.hospital_id == hospital_id)
         .scalar()
         or 0
     )
     high_priority_flags = (
         db.query(func.count(ReviewFlag.id))
+        .join(Patient, ReviewFlag.patient_id == Patient.id)
         .filter(
             ReviewFlag.status == FlagStatus.PENDING,
             ReviewFlag.severity == FlagSeverity.HIGH,
+            Patient.hospital_id == hospital_id,
         )
         .scalar()
         or 0
@@ -60,6 +116,8 @@ def get_hospital_dashboard(
     # Recent check-ins with attached patient info
     recent_checkins = (
         db.query(CheckIn)
+        .join(Patient, CheckIn.patient_id == Patient.id)
+        .filter(Patient.hospital_id == hospital_id)
         .order_by(CheckIn.submitted_at.desc())
         .limit(10)
         .all()
@@ -69,6 +127,7 @@ def get_hospital_dashboard(
     flags_raw = (
         db.query(ReviewFlag, Patient.name, Patient.patient_id)
         .join(Patient, ReviewFlag.patient_id == Patient.id)
+        .filter(Patient.hospital_id == hospital_id)
         .order_by(desc(ReviewFlag.created_at))
         .limit(10)
         .all()
@@ -106,6 +165,8 @@ def get_hospital_dashboard(
         # Count checkins on this day
         cnt = (
             db.query(func.count(CheckIn.id))
+            .join(Patient, CheckIn.patient_id == Patient.id)
+            .filter(Patient.hospital_id == hospital_id)
             .filter(CheckIn.submitted_at >= day_start, CheckIn.submitted_at < day_end)
             .scalar()
             or 0
@@ -115,6 +176,8 @@ def get_hospital_dashboard(
         # Count flags generated on this day
         f_cnt = (
             db.query(func.count(ReviewFlag.id))
+            .join(Patient, ReviewFlag.patient_id == Patient.id)
+            .filter(Patient.hospital_id == hospital_id)
             .filter(ReviewFlag.created_at >= day_start, ReviewFlag.created_at < day_end)
             .scalar()
             or 0
@@ -167,7 +230,9 @@ def list_hospital_patients(
     Returns patient records with their latest check-in and pending flag counts.
     Supports search query and triage status filtering.
     """
-    query = db.query(Patient)
+    query = db.query(Patient).filter(
+        Patient.hospital_id == _hospital_id(current_user)
+    )
 
     if search:
         search_pattern = f"%{search.strip()}%"
@@ -201,6 +266,7 @@ def list_review_flags(
     query = (
         db.query(ReviewFlag, Patient.name, Patient.patient_id)
         .join(Patient, ReviewFlag.patient_id == Patient.id)
+        .filter(Patient.hospital_id == _hospital_id(current_user))
     )
 
     if status_filter:
@@ -245,7 +311,15 @@ def update_review_flag(
     Allows authorized hospital staff to record a review note and mark a safety flag as reviewed.
     Persists changes to the SQLite database.
     """
-    flag = db.query(ReviewFlag).filter(ReviewFlag.id == flag_id).first()
+    flag = (
+        db.query(ReviewFlag)
+        .join(Patient, ReviewFlag.patient_id == Patient.id)
+        .filter(
+            ReviewFlag.id == flag_id,
+            Patient.hospital_id == _hospital_id(current_user),
+        )
+        .first()
+    )
     if not flag:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -269,7 +343,15 @@ def update_review_flag(
         or 0
     )
     if unreviewed_count == 0 and payload.status == FlagStatus.REVIEWED:
-        checkin = db.query(CheckIn).filter(CheckIn.id == flag.checkin_id).first()
+        checkin = (
+            db.query(CheckIn)
+            .join(Patient, CheckIn.patient_id == Patient.id)
+            .filter(
+                CheckIn.id == flag.checkin_id,
+                Patient.hospital_id == _hospital_id(current_user),
+            )
+            .first()
+        )
         if checkin:
             checkin.review_status = "reviewed"
 

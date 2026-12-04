@@ -42,6 +42,23 @@ class FlagStatus(str, enum.Enum):
     REVIEWED = "reviewed"
 
 
+class Hospital(Base):
+    """Hospital workspace that owns staff and patient records."""
+    __tablename__ = "hospitals"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    name = Column(String(150), nullable=False)
+    invite_code = Column(String(32), unique=True, index=True, nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    users = relationship("User", back_populates="hospital")
+    patients = relationship("Patient", back_populates="hospital")
+
+
 class User(Base):
     """User authentication and role account."""
     __tablename__ = "users"
@@ -54,6 +71,7 @@ class User(Base):
         nullable=False,
         default=UserRole.PATIENT,
     )
+    hospital_id = Column(Integer, ForeignKey("hospitals.id"), nullable=True, index=True)
     created_at = Column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
@@ -62,6 +80,7 @@ class User(Base):
 
     # One-to-one relationship with Patient profile (if role is patient)
     patient = relationship("Patient", back_populates="user", uselist=False)
+    hospital = relationship("Hospital", back_populates="users")
 
     def __repr__(self) -> str:
         return f"<User id={self.id} email='{self.email}' role='{self.role}'>"
@@ -78,6 +97,7 @@ class Patient(Base):
     contact = Column(String(50), nullable=True)
     condition = Column(String(200), nullable=False)
     discharge_date = Column(String(50), nullable=False)
+    hospital_id = Column(Integer, ForeignKey("hospitals.id"), nullable=True, index=True)
     created_at = Column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
@@ -87,6 +107,7 @@ class Patient(Base):
     # Associated user login record
     user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=True)
     user = relationship("User", back_populates="patient")
+    hospital = relationship("Hospital", back_populates="patients")
 
     # Relationships
     checkins = relationship(

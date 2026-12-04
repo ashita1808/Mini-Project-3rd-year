@@ -16,8 +16,7 @@ from app.translation import normalize_language
 
 class UserRegisterRequest(BaseModel):
     """
-    Patient self-registration schema.
-    Hospital staff accounts cannot be created here.
+    Patient self-registration schema linked to a hospital invite code.
     """
     name: str = Field(..., min_length=2, max_length=100, example="Aarav Sharma")
     email: EmailStr = Field(..., example="aarav.sharma@example.com")
@@ -26,6 +25,21 @@ class UserRegisterRequest(BaseModel):
     contact: Optional[str] = Field(None, max_length=50, example="+91 98765 43210")
     condition: str = Field(..., min_length=2, max_length=200, example="Congestive Heart Failure")
     discharge_date: str = Field(..., example="2026-10-24")
+    hospital_invite_code: str = Field(..., min_length=8, max_length=32)
+
+
+class HospitalRegisterRequest(BaseModel):
+    hospital_name: str = Field(..., min_length=2, max_length=150)
+    email: EmailStr
+    password: str = Field(..., min_length=6, max_length=128)
+
+    @field_validator("hospital_name")
+    @classmethod
+    def normalize_hospital_name(cls, value: str) -> str:
+        normalized = value.strip()
+        if len(normalized) < 2:
+            raise ValueError("Hospital name must contain at least two characters.")
+        return normalized
 
 
 class UserLoginRequest(BaseModel):
@@ -41,6 +55,11 @@ class TokenResponse(BaseModel):
     user_id: int
     patient_id: Optional[int] = None
     patient_code: Optional[str] = None
+
+
+class HospitalProfileResponse(BaseModel):
+    name: str
+    invite_code: str
 
 
 class UserProfileResponse(BaseModel):

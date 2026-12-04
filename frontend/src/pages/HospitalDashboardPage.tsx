@@ -13,7 +13,7 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import { hospitalService } from '../services/hospitalService';
-import { HospitalDashboardData, Patient, ReviewFlag } from '../types';
+import { HospitalDashboardData, HospitalProfile, Patient, ReviewFlag } from '../types';
 import { MetricCard } from '../components/MetricCard';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 
@@ -30,6 +30,7 @@ ChartJS.register(
 
 export const HospitalDashboardPage: React.FC = () => {
   const [dashboard, setDashboard] = useState<HospitalDashboardData | null>(null);
+  const [profile, setProfile] = useState<HospitalProfile | null>(null);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
@@ -48,12 +49,14 @@ export const HospitalDashboardPage: React.FC = () => {
     setLoading(true);
     setErrorMessage('');
     try {
-      const [dash, patientList] = await Promise.all([
+      const [dash, patientList, hospitalProfile] = await Promise.all([
         hospitalService.getDashboard(),
         hospitalService.getPatients(searchTerm, filterStatus),
+        hospitalService.getProfile(),
       ]);
       setDashboard(dash);
       setPatients(patientList);
+      setProfile(hospitalProfile);
     } catch (err: any) {
       setErrorMessage(
         err.response?.data?.detail || 'Failed to fetch hospital dashboard metrics from backend.'
@@ -128,6 +131,14 @@ export const HospitalDashboardPage: React.FC = () => {
           <p className="text-muted small mb-0">
             A live view of enrolled patients, check-ins, and follow-up priorities.
           </p>
+          {profile && (
+            <div className="alert alert-info py-2 px-3 mt-3 mb-0 small">
+              <strong>{profile.name}</strong>
+              <span className="mx-2">|</span>
+              Patient invite code: <code className="fw-bold">{profile.invite_code}</code>
+              <span className="ms-2">Share this code with patients when they register.</span>
+            </div>
+          )}
         </div>
       </div>
 

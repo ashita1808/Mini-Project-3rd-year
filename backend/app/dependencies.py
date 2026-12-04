@@ -8,7 +8,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import User, UserRole
+from app.models import Patient, User, UserRole
 from app.security import decode_access_token
 
 # Bearer token extractor
@@ -73,9 +73,46 @@ def require_role(allowed_roles: List[UserRole]):
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Access denied. Required role: {[r.value for r in allowed_roles]}.",
             )
+        if (
+            current_user.role == UserRole.HOSPITAL_STAFF
+            and current_user.hospital_id is None
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This hospital staff account is not associated with a hospital.",
+            )
         return current_user
 
     return role_checker
+
+
+def ensure_patient_access(current_user: User, patient: Patient) -> None:
+    """Enforces patient ownership or same-hospital staff access."""
+    if current_user.role == UserRole.PATIENT:
+        if patient.user_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access forbidden: You do not have permission to view another patient's medical records.",
+            )
+        return
+
+    if current_user.role == UserRole.HOSPITAL_STAFF:
+        if current_user.hospital_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This hospital staff account is not associated with a hospital.",
+            )
+        if patient.hospital_id != current_user.hospital_id:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Patient record not found.",
+            )
+        return
+
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Access denied.",
+    )
 
 
 # Role-specific shortcuts

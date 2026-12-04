@@ -1,173 +1,95 @@
 # CareBridge AI
 
-CareBridge AI is a college-project web application for post-discharge patient check-ins and follow-up. Patients can submit daily health updates; hospital staff can review patients, check-in history, and symptom-based alerts.
+CareBridge AI is a local web application for post-discharge patient check-ins and follow-up. Patients submit daily health updates; hospital staff review their own patients' check-ins and symptom-based alerts.
 
-> **Educational prototype:** This application is not a medical device and is not intended for diagnosis or treatment. The included sample records are fictional. Do not enter real patient information or use the app for clinical decisions.
+> **Educational prototype:** This application is not a medical device and is not intended for diagnosis or treatment. Do not enter real patient information or use it for clinical decisions.
 
-## What the project includes
-
-- Patient registration, login, and role-based access for patients and hospital staff.
-- Daily check-ins with rule-based symptom alerts and staff review workflows.
-- Patient and hospital dashboards, including patient history and charts.
-- Optional daily email reminders, when SMTP settings and the reminder worker are configured.
-- A limited offline phrasebook for selected synthetic Hindi, Marathi, Bengali, and Tamil examples. It is not a general-purpose or clinically validated translator.
-- A readmission-prediction integration point. A trained model artifact is not included, so this is not a production prediction service.
-
-The current project is a web application; it does not implement an automated voice-calling agent.
-
-## Live deployment
-
-- **App:** [carebridge-app-bxff.onrender.com](https://carebridge-app-bxff.onrender.com/)
-- **API health:** [carebridge-api-yfs2.onrender.com/health](https://carebridge-api-yfs2.onrender.com/health)
-- **API documentation:** [carebridge-api-yfs2.onrender.com/docs](https://carebridge-api-yfs2.onrender.com/docs)
-
-## Technology
-
-- **Frontend:** React 19, TypeScript, Vite, Bootstrap, Axios, Chart.js
-- **Backend:** Python, FastAPI, SQLAlchemy, Pydantic, JWT authentication
-- **Database:** SQLite for local development; PostgreSQL is provisioned by the Render Blueprint
-- **Tests:** pytest for the backend
-
-## Project layout
-
-```text
-backend/
-  app/
-    routes/       API routes for auth, patients, check-ins, hospital, predictions, reminders
-    services/     patient/check-in logic, symptom rules, translation, reminders, prediction interface
-    config.py     environment-based settings
-    database.py   SQLAlchemy engine and database initialization
-    main.py       FastAPI application
-  ml/
-    data/         synthetic translation phrasebook data
-    artifacts/    location for an optional trained model
-  tests/          backend tests
-  seed_data.py    local synthetic demo data
-  provision_hospital_staff.py  secure staff-account setup
-frontend/
-  src/
-    components/
-    hooks/
-    layouts/
-    pages/
-    services/
-    types/
-render.yaml       Render Blueprint for the database, API, and static frontend
-```
-
-## Run locally (Windows PowerShell)
+## Run on Windows 11
 
 Requirements: Python 3.10 or newer, Node.js 18 or newer, and npm.
 
-Clone the repository, then open a terminal in its root directory.
+1. Open the project folder.
+2. Double-click `start_carebridge.bat`.
+3. Wait for the backend and frontend terminal windows to report that they are ready.
+4. Open <http://127.0.0.1:5173>.
 
-### 1. Set up and start the backend
+On its first run, the script creates a Python virtual environment, installs backend and frontend dependencies, and copies the example local environment files only if they do not already exist. The backend creates its SQLite database and tables automatically.
+
+The application and API are local:
+
+- Frontend: <http://127.0.0.1:5173>
+- Backend: <http://127.0.0.1:8000>
+- API documentation: <http://127.0.0.1:8000/docs>
+- Health check: <http://127.0.0.1:8000/health>
+
+To stop the application, close both terminal windows.
+
+## Register accounts
+
+1. Open <http://127.0.0.1:5173/register/hospital> and register the hospital name, staff email, and password.
+2. Sign in at <http://127.0.0.1:5173/login/hospital>. The hospital dashboard displays its patient invite code.
+3. Give that code to patients. They register at <http://127.0.0.1:5173/register/patient> and enter the code to associate their records with that hospital.
+
+Passwords are stored as salted PBKDF2 hashes. Email addresses must be unique. Hospital patient lists, dashboards, flags, and patient/check-in detail endpoints are scoped to the signed-in hospital. No accounts or demo credentials are created automatically.
+
+## Local data and backups
+
+The active database is `backend\carebridge.db`; its location does not depend on the terminal's current directory. The old root-level `carebridge.db`, if present, is not used.
+
+When an existing database needs a schema migration, the backend first creates a timestamped backup beside it, such as `backend\carebridge.backup-20261025-120000.db`. Existing unassigned records are linked to a `Legacy Records` workspace; existing users and medical history are not deleted. The existing JWT key is stored locally in `backend\.secret_key` if no `SECRET_KEY` is configured.
+
+For a manual backup, stop both app windows and copy the database to a separate location:
+
+```powershell
+Copy-Item .\backend\carebridge.db "$env:USERPROFILE\Documents\carebridge-$(Get-Date -Format yyyyMMdd-HHmmss).db"
+```
+
+Keep a separate backup of `backend\.secret_key` if you want existing login sessions to remain valid after restoring the database. Do not share either file; the database may contain sensitive patient information.
+
+## Manual startup
+
+If you prefer separate terminals rather than the batch file, run these from the project root.
+
+Backend:
 
 ```powershell
 cd backend
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-python seed_data.py
-python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-If PowerShell blocks environment activation, either use `.\.venv\Scripts\python.exe` for the Python commands or enable local script activation with:
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
-
-The backend uses SQLite by default. The sample `.env` contains development-only settings; do not use its secret key in a public deployment. The seed script creates fictional demo records in the configured database. **Do not run it against a production database.**
-
-### 2. Set up and start the frontend
-
-In a second terminal, from the repository root:
+Frontend, in a second terminal:
 
 ```powershell
 cd frontend
 npm ci
 Copy-Item .env.example .env.local
-npm run dev
+npm run dev -- --host 127.0.0.1
 ```
 
-The local frontend is at <http://localhost:5173/>. Its default API URL is `http://127.0.0.1:8000`; change `VITE_API_BASE_URL` in `frontend/.env.local` if your backend runs elsewhere. Restart Vite after changing environment variables.
+The frontend API address is configured by `VITE_API_BASE_URL` in `frontend\.env.local`; the example points to `http://127.0.0.1:8000`. The backend SQLite file path can be overridden for isolated local testing with `CAREBRIDGE_DATABASE_PATH`; it always remains a SQLite file.
 
-Backend API documentation is available at <http://127.0.0.1:8000/docs>, and the health endpoint is <http://127.0.0.1:8000/health>.
+## Existing features and limitations
 
-### Local demo accounts
-
-These accounts are created by `python seed_data.py` in the local database:
-
-| Role | Email | Password |
-|---|---|---|
-| Hospital staff | `staff@carebridge.ai` | `Hospital123!` |
-| Patient | `aarav@example.com` | `Patient123!` |
-| Patient | `priya@example.com` | `Patient123!` |
-| Patient | `rajesh@example.com` | `Patient123!` |
-| Patient | `sunita@example.com` | `Patient123!` |
-
-These are public demo credentials, not secure accounts. Do not seed or use them in a public or production database.
-
-## Deploy to Render
-
-The root [`render.yaml`](./render.yaml) defines a Render Blueprint containing a PostgreSQL database, a FastAPI web service, and a static frontend service.
-
-1. Push the repository to GitHub and create a Blueprint in Render using this repository.
-2. Let Render create the services and complete their initial deployments.
-3. In the Render dashboard, copy the actual public URL shown for each service. Do not assume the example hostnames below if Render assigned different URLs.
-4. Configure the environment variables with the deployed service URLs:
-
-   **Frontend service**
-   - `VITE_API_BASE_URL`: `https://carebridge-api-yfs2.onrender.com`
-
-   **API service**
-   - `CORS_ORIGINS`: `https://carebridge-app-bxff.onrender.com`
-   - `FRONTEND_URL`: `https://carebridge-app-bxff.onrender.com` (used when generating reminder links)
-
-   The Blueprint supplies `DATABASE_URL` from the Render PostgreSQL database and generates `SECRET_KEY`. Keep secrets private.
-
-5. Redeploy the frontend after setting `VITE_API_BASE_URL` so the value is included in the frontend build. Redeploy the API after changing its environment variables.
-6. Confirm the API responds at <https://carebridge-api-yfs2.onrender.com/health>, then open and share the **frontend** at <https://carebridge-app-bxff.onrender.com/>. The API URL is not the app's website.
-
-The optional reminder scheduler is not created by the Blueprint. To enable it in production, create a separate Render Background Worker using `backend` as its root directory, `pip install -r requirements.txt` as its build command, and `python -m app.reminder_scheduler` as its start command. Configure its database, frontend URL, and SMTP settings in Render.
-
-The frontend also has a `frontend/vercel.json` file for a Vercel static deployment. If using Vercel, the API still needs to be deployed separately; set `VITE_API_BASE_URL` in Vercel and allow the deployed frontend origin in the API's `CORS_ORIGINS`.
-
-### Provision a hospital staff account
-
-The API creates database tables on startup but does not create user accounts. In the Render API service shell, run `python provision_hospital_staff.py` from the backend directory. It prompts for an email and password without echoing the password, creates only a hospital staff account, and refuses to overwrite an existing account. Do not use the local demo credentials or run `seed_data.py` against the deployed database.
+- Patient registration, login, dashboards, check-in history, symptom flags, medication adherence, and hospital review workflows use the local database.
+- Voice input uses browser speech-recognition support where available.
+- Translation uses the bundled offline phrasebook for a limited set of phrases; it is not a general-purpose or clinically validated translator.
+- Email reminders are optional and require local SMTP configuration; the core application does not depend on an email service.
+- The readmission-prediction interface is present, but a trained model artifact is not included.
 
 ## Tests and build
 
-Run backend tests from the `backend` directory with the virtual environment activated:
+Run backend tests from the project root:
 
 ```powershell
-python -m pytest
+.\backend\.venv\Scripts\python.exe -m pytest .\backend\tests
 ```
 
-Build the frontend from the `frontend` directory:
+Build the frontend:
 
 ```powershell
+cd frontend
 npm ci
 npm run build
 ```
-
-## Optional email reminders (local)
-
-Configure the `SMTP_*` settings and `FRONTEND_URL` in `backend/.env`, then, in a separate terminal from the `backend` directory with the virtual environment activated, run:
-
-```powershell
-python -m app.reminder_scheduler
-```
-
-To check reminders due now once instead of starting the scheduler:
-
-```powershell
-python -m app.reminder_scheduler --run-once
-```
-
-## Model integration
-
-The backend has an interface for a scikit-learn readmission model, but the trained model file is not included. See [`backend/ml/artifacts/README.md`](./backend/ml/artifacts/README.md) for the expected artifact location and integration notes.

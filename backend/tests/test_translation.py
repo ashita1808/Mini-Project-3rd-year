@@ -8,7 +8,9 @@ from sqlalchemy.orm import sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIR))
-os.environ.setdefault("DATABASE_URL", "sqlite:///./translation_test.db")
+os.environ.setdefault(
+    "CAREBRIDGE_DATABASE_PATH", str(BACKEND_DIR / "translation_test.db")
+)
 
 from app import database
 from app.database import Base

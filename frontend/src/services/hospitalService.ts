@@ -1,7 +1,12 @@
 import apiClient from './api';
-import { HospitalDashboardData, Patient, ReviewFlag } from '../types';
+import { HospitalDashboardData, HospitalProfile, Patient, ReviewFlag } from '../types';
 
 export const hospitalService = {
+  async getProfile(): Promise<HospitalProfile> {
+    const response = await apiClient.get<HospitalProfile>('/api/hospital/profile');
+    return response.data;
+  },
+
   async getDashboard(): Promise<HospitalDashboardData> {
     const response = await apiClient.get<HospitalDashboardData>('/api/hospital/dashboard');
     return response.data;

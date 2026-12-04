@@ -30,6 +30,7 @@ export const authService = {
     contact?: string;
     condition: string;
     discharge_date: string;
+    hospital_invite_code: string;
   }): Promise<AuthSession> {
     const response = await apiClient.post('/api/auth/register', payload);
     const data = response.data;
@@ -40,6 +41,23 @@ export const authService = {
       userId: data.user_id,
       patientId: data.patient_id,
       patientCode: data.patient_code,
+    };
+    this.saveSession(session);
+    return session;
+  },
+
+  async registerHospital(payload: {
+    hospital_name: string;
+    email: string;
+    password: string;
+  }): Promise<AuthSession> {
+    const response = await apiClient.post('/api/auth/register/hospital', payload);
+    const data = response.data;
+    const session: AuthSession = {
+      token: data.access_token,
+      role: data.role,
+      name: data.name,
+      userId: data.user_id,
     };
     this.saveSession(session);
     return session;

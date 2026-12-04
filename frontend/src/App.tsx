@@ -24,6 +24,10 @@ export const App: React.FC = () => {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login/patient" element={<PatientLoginPage />} />
             <Route path="/register/patient" element={<PatientRegisterPage />} />
+            <Route
+              path="/register/hospital"
+              element={<PatientRegisterPage initialAccountType="hospital" />}
+            />
             <Route path="/login/hospital" element={<HospitalLoginPage />} />
 
             {/* Protected Patient Routes */}

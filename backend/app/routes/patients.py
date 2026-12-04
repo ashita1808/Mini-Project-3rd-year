@@ -7,9 +7,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import User, Patient, UserRole
+from app.models import User
 from app.schemas import PatientResponse, PatientDetailResponse, CheckInResponse
-from app.dependencies import get_current_user, require_patient
+from app.dependencies import ensure_patient_access, get_current_user, require_patient
 from app.services.patient_service import (
     get_patient_by_user_id,
     get_patient_by_id,
@@ -63,12 +63,7 @@ def get_patient_details(
             detail=f"Patient with ID {patient_id} not found.",
         )
 
-    # Privacy check: Patients cannot access other patients' medical charts
-    if current_user.role == UserRole.PATIENT and patient.user_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access forbidden: You do not have permission to view another patient's medical records.",
-        )
+    ensure_patient_access(current_user, patient)
 
     summary = enrich_patient_summary(db, patient)
     summary["checkins"] = patient.checkins
@@ -97,10 +92,6 @@ def get_patient_checkins(
             detail=f"Patient with ID {patient_id} not found.",
         )
 
-    if current_user.role == UserRole.PATIENT and patient.user_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access forbidden: You cannot view another patient's check-ins.",
-        )
+    ensure_patient_access(current_user, patient)
 
     return patient.checkins

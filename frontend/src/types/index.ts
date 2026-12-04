@@ -11,6 +11,11 @@ export interface AuthSession {
   patientCode?: string;
 }
 
+export interface HospitalProfile {
+  name: string;
+  invite_code: string;
+}
+
 export interface User {
   id: number;
   email: string;

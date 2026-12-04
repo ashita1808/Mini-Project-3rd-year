@@ -7,9 +7,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import User, CheckIn, Patient, UserRole
+from app.models import User, CheckIn, Patient
 from app.schemas import CheckInCreate, CheckInResponse
-from app.dependencies import get_current_user, require_patient
+from app.dependencies import ensure_patient_access, get_current_user, require_patient
 from app.services.patient_service import get_patient_by_user_id
 from app.services.checkin_service import record_checkin
 
@@ -109,13 +109,12 @@ def get_checkin_by_id(
             detail=f"Check-in record with ID {checkin_id} not found.",
         )
 
-    # Privacy verification
-    if current_user.role == UserRole.PATIENT:
-        patient = get_patient_by_user_id(db, current_user.id)
-        if not patient or checkin.patient_id != patient.id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Access forbidden: You cannot view another patient's check-in record.",
-            )
+    patient = db.query(Patient).filter(Patient.id == checkin.patient_id).first()
+    if not patient:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Patient record for check-in {checkin_id} was not found.",
+        )
+    ensure_patient_access(current_user, patient)
 
     return checkin

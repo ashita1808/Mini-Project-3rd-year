@@ -73,7 +73,7 @@ export const LandingPage: React.FC = () => {
             <div className="col-lg-6">
               <div className="hero-visual">
                 <img
-                  src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1100&q=85"
+                  src="/carebridge-care-team.svg"
                   alt="Doctor ready to support a patient's recovery"
                   fetchPriority="high"
                 />

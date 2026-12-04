@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 export const HospitalLoginPage: React.FC = () => {
@@ -36,11 +36,6 @@ export const HospitalLoginPage: React.FC = () => {
     }
   };
 
-  const handleUseDemoStaff = () => {
-    setEmail('staff@carebridge.ai');
-    setPassword('Hospital123!');
-  };
-
   return (
     <div className="auth-shell container">
       <div className="row justify-content-center w-100">
@@ -73,7 +68,7 @@ export const HospitalLoginPage: React.FC = () => {
                   <input
                     type="email"
                     className="form-control"
-                    placeholder="staff@carebridge.ai"
+                    placeholder="name@hospital.org"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -114,9 +109,13 @@ export const HospitalLoginPage: React.FC = () => {
               </button>
             </form>
 
-            <div className="alert alert-info py-2 small mb-4">
+            <div className="alert alert-info py-2 small mb-3">
               <i className="bi bi-lock-fill me-1"></i>
-              <strong>Notice:</strong> Staff accounts are provisioned only through the administrator or the development seed script.
+              New hospital?{' '}
+              <Link to="/register/hospital" className="alert-link">
+                Register your hospital
+              </Link>{' '}
+              to create an account and invite code.
             </div>
 
           </div>

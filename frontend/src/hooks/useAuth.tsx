@@ -8,7 +8,8 @@ interface AuthContextType {
   isPatient: boolean;
   isHospitalStaff: boolean;
   login: (email: string, pass: string) => Promise<AuthSession>;
-  registerPatient: (payload: any) => Promise<AuthSession>;
+  registerPatient: (payload: Parameters<typeof authService.registerPatient>[0]) => Promise<AuthSession>;
+  registerHospital: (payload: Parameters<typeof authService.registerHospital>[0]) => Promise<AuthSession>;
   logout: () => Promise<void>;
 }
 
@@ -31,8 +32,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return newSession;
   };
 
-  const registerPatient = async (payload: any) => {
+  const registerPatient = async (
+    payload: Parameters<typeof authService.registerPatient>[0]
+  ) => {
     const newSession = await authService.registerPatient(payload);
+    setSession(newSession);
+    return newSession;
+  };
+
+  const registerHospital = async (
+    payload: Parameters<typeof authService.registerHospital>[0]
+  ) => {
+    const newSession = await authService.registerHospital(payload);
     setSession(newSession);
     return newSession;
   };
@@ -55,6 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isHospitalStaff,
         login,
         registerPatient,
+        registerHospital,
         logout,
       }}
     >

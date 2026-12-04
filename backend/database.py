@@ -6,29 +6,17 @@ Reads the connection URL from environment variables, with a fallback
 to a local file './carebridge.db'.
 """
 
-import os
 from pathlib import Path
-from dotenv import load_dotenv
 from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Locate and load the .env file if it exists in the current directory or backend directory
-env_path = Path(__file__).resolve().parent / ".env"
-if env_path.exists():
-    load_dotenv(dotenv_path=env_path)
-else:
-    load_dotenv()
-
-# Read the database URL from environment or use local SQLite database file
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./carebridge.db")
-
-# SQLite requires 'check_same_thread: False' to allow multi-threaded access in FastAPI
-connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+DATABASE_PATH = Path(__file__).resolve().parent / "carebridge.db"
 
 # Create the SQLAlchemy Engine
 engine = create_engine(
-    DATABASE_URL,
-    connect_args=connect_args,
+    URL.create("sqlite", database=str(DATABASE_PATH)),
+    connect_args={"check_same_thread": False},
     echo=False,  # Set to True if SQL query logging is needed during debugging
 )
 

@@ -21,6 +21,7 @@ venv.bak/
 *.db
 *.sqlite
 *.sqlite3
+.secret_key
 
 # IDE and Editor files
 .vscode/
