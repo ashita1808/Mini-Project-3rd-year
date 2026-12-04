@@ -1,203 +1,168 @@
-# CareBridge AI: Automated Post-Discharge Patient Monitoring & Readmission Prevention Voice Agent
+# CareBridge AI
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg)](https://www.typescriptlang.org/)
-[![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3.svg)](https://getbootstrap.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-3-003B57.svg)](https://www.sqlite.org/)
+CareBridge AI is a college-project web application for post-discharge patient check-ins and follow-up. Patients can submit daily health updates; hospital staff can review patients, check-in history, and symptom-based alerts.
 
-**CareBridge AI** is an end-to-end full-stack healthcare application developed as a **B.Tech CSE (AIML) College Capstone Project**. It bridges the critical 30-day post-discharge transition between inpatient hospital discharge and outpatient home recovery.
+> **Educational prototype:** This application is not a medical device and is not intended for diagnosis or treatment. The included sample records are fictional. Do not enter real patient information or use the app for clinical decisions.
 
----
+## What the project includes
 
----
+- Patient registration, login, and role-based access for patients and hospital staff.
+- Daily check-ins with rule-based symptom alerts and staff review workflows.
+- Patient and hospital dashboards, including patient history and charts.
+- Optional daily email reminders, when SMTP settings and the reminder worker are configured.
+- A limited offline phrasebook for selected synthetic Hindi, Marathi, Bengali, and Tamil examples. It is not a general-purpose or clinically validated translator.
+- A readmission-prediction integration point. A trained model artifact is not included, so this is not a production prediction service.
 
-## Cloud Deployment
+The current project is a web application; it does not implement an automated voice-calling agent.
 
-The repository includes a Render Blueprint that provisions PostgreSQL, deploys the FastAPI API, and builds the Vite frontend as a static site.
+## Live deployment
 
-### 1. Deploy the Blueprint
+- **App:** [carebridge-app-bxff.onrender.com](https://carebridge-app-bxff.onrender.com/)
+- **API health:** [carebridge-api-yfs2.onrender.com/health](https://carebridge-api-yfs2.onrender.com/health)
+- **API documentation:** [carebridge-api-yfs2.onrender.com/docs](https://carebridge-api-yfs2.onrender.com/docs)
 
-1. Push the repository to GitHub.
-2. In Render, choose **New > Blueprint** and select this repository.
-3. Render reads the root `render.yaml` and creates the PostgreSQL database, API service, and frontend service.
-4. Set the prompted environment variables after the initial services are created:
-   - `VITE_API_BASE_URL`: the public API URL, for example `https://carebridge-api.onrender.com`.
-   - `CORS_ORIGINS`: the frontend origin, for example `https://carebridge-app.onrender.com`.
-   - `FRONTEND_URL`: the same frontend origin.
-5. Redeploy both services after setting these values.
-6. Check `https://carebridge-api.onrender.com/health` and open `https://carebridge-app.onrender.com`.
+## Technology
 
-### 2. Start email reminders (optional)
+- **Frontend:** React 19, TypeScript, Vite, Bootstrap, Axios, Chart.js
+- **Backend:** Python, FastAPI, SQLAlchemy, Pydantic, JWT authentication
+- **Database:** SQLite for local development; PostgreSQL is provisioned by the Render Blueprint
+- **Tests:** pytest for the backend
 
-In Render, create a separate **Background Worker** using the `backend` root directory. Use `pip install -r requirements.txt` as the build command and `python -m app.reminder_scheduler` as the start command. Set the worker's `DATABASE_URL` and `FRONTEND_URL` to match the API, and add the required `SMTP_*` mail-provider settings.
+## Project layout
 
-Finally, open the Vercel site, register or sign in, and submit a check-in to verify the API connection.
-
----
-
-## 🏗️ System Architecture
-
-```
-carebridge-ai/
-├── frontend/                     # React 19 + Vite + TypeScript + Bootstrap 5
-│   ├── src/
-│   │   ├── components/           # Navbar, Footer, MetricCard, ProtectedRoute, LoadingSpinner
-│   │   ├── layouts/              # MainLayout with header and footer
-│   │   ├── pages/                # Landing, Patient Login/Register, Patient Dashboard, Check-in, Hospital Dashboard, Chart View
-│   │   ├── services/             # Axios API client, auth, patient, checkin, hospital, prediction services
-│   │   ├── hooks/                # useAuth context and persistent session manager
-│   │   └── types/                # TypeScript interfaces matching backend models
-│   ├── package.json
-│   ├── .env.example
-│   └── vite.config.ts
-│
-├── backend/                      # FastAPI + SQLite + SQLAlchemy
-│   ├── app/
-│   │   ├── main.py               # FastAPI application setup, CORS, and router registration
-│   │   ├── config.py             # Environment configuration (Pydantic / python-dotenv)
-│   │   ├── database.py           # SQLite engine, SessionLocal, Base, init_db
-│   │   ├── models.py             # SQLAlchemy models (User, Patient, CheckIn, ReviewFlag)
-│   │   ├── schemas.py            # Pydantic v2 validation models
-│   │   ├── security.py           # PBKDF2 password hashing & JWT token encoding/decoding
-│   │   ├── dependencies.py       # get_db, get_current_user, role-based access control (RBAC)
-│   │   ├── routes/               # Modular REST endpoints (auth, patients, checkins, hospital, predictions)
-│   │   └── services/             # symptom_rules, patient_service, checkin_service, readmission_model
-│   ├── ml/
-│   │   └── artifacts/            # Directory reserved for Phase 2 Random Forest trained pipeline
-│   │       └── README.md         # Instructions for exporting and integrating the trained model
-│   ├── tests/                    # Automated pytest test suite
-│   ├── seed_data.py              # Synthetic clinical dataset seeding script
-│   └── requirements.txt          # Python dependencies
-│
-└── README.md                     # Comprehensive project documentation
+```text
+backend/
+  app/
+    routes/       API routes for auth, patients, check-ins, hospital, predictions, reminders
+    services/     patient/check-in logic, symptom rules, translation, reminders, prediction interface
+    config.py     environment-based settings
+    database.py   SQLAlchemy engine and database initialization
+    main.py       FastAPI application
+  ml/
+    data/         synthetic translation phrasebook data
+    artifacts/    location for an optional trained model
+  tests/          backend tests
+  seed_data.py    local synthetic demo data
+frontend/
+  src/
+    components/
+    hooks/
+    layouts/
+    pages/
+    services/
+    types/
+render.yaml       Render Blueprint for the database, API, and static frontend
 ```
 
----
+## Run locally (Windows PowerShell)
 
-## 🚀 Quick Start Guide (Windows)
+Requirements: Python 3.10 or newer, Node.js 18 or newer, and npm.
 
-### Prerequisites
-1. **Python 3.10+** (ensure "Add Python to PATH" was selected during install)
-2. **Node.js v18+ and npm**
+Clone the repository, then open a terminal in its root directory.
 
----
-
-### Step 1: Start the Backend Server
-
-Open a **PowerShell** terminal in the backend directory:
+### 1. Set up and start the backend
 
 ```powershell
-# 1. Navigate to backend
-cd "c:\Users\hp\OneDrive\Desktop\carebridge AI\backend"
-
-# 2. Activate Python virtual environment
-.\venv\Scripts\Activate.ps1
-
-# 3. (Optional) Re-seed the synthetic demonstration database
-python seed_data.py --reset
-
-# 4. Start FastAPI server with Uvicorn
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+python seed_data.py
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-> **PowerShell Script Policy:** If `Activate.ps1` produces an execution policy error, run:
-> ```powershell
-> Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-> ```
-
-* **Backend API Root:** [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
-* **Interactive Swagger Documentation:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-* **ReDoc Documentation:** [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
-
----
-
-### Step 2: Start the Frontend Application
-
-Open a **second PowerShell** terminal in the frontend directory:
+If PowerShell blocks environment activation, either use `.\.venv\Scripts\python.exe` for the Python commands or enable local script activation with:
 
 ```powershell
-# 1. Navigate to frontend
-cd "c:\Users\hp\OneDrive\Desktop\carebridge AI\frontend"
-
-# 2. Start Vite development server
-npm.cmd run dev
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
-* **Frontend Web Application:** [http://localhost:5173/](http://localhost:5173/)
+The backend uses SQLite by default. The sample `.env` contains development-only settings; do not use its secret key in a public deployment. The seed script creates fictional demo records in the configured database. **Do not run it against a production database.**
 
----
+### 2. Set up and start the frontend
 
-## 🔑 Demo Accounts for Faculty Presentation
-
-The system includes pre-seeded demonstration accounts with realistic clinical post-discharge scenarios:
-
-| Portal | Email | Password | Role / Clinical Scenario |
-|---|---|---|---|
-| **Hospital Staff** | `staff@carebridge.ai` | `Hospital123!` | Clinical Care Team (Triage dashboard, 7-day chart, flag review) |
-| **Patient 1** | `aarav@example.com` | `Patient123!` | Aarav Sharma (Congestive Heart Failure — Active fluid retention alert) |
-| **Patient 2** | `priya@example.com` | `Patient123!` | Priya Patel (Total Knee Replacement — Incision redness & fever alert) |
-| **Patient 3** | `rajesh@example.com` | `Patient123!` | Rajesh Kumar (CABG — Resolved medication adherence flag) |
-| **Patient 4** | `sunita@example.com` | `Patient123!` | Sunita Devi (Laparoscopic Cholecystectomy — Stable recovery) |
-
----
-
-## 🧪 End-to-End Demonstration User Flow
-
-1. **Hospital Staff Overview:**
-   - Log in as `staff@carebridge.ai`.
-   - View the **7-day check-in activity and symptom trends chart**.
-   - Review pending triage alerts raised by clinical heuristics.
-   - Search and filter patients by condition or pending flag status.
-2. **Patient Daily Check-in:**
-   - Open an incognito browser window or log out.
-   - Log in as `aarav@example.com` or register a new patient via **New Patient Registration**.
-   - Navigate to **Start Daily Check-in**.
-   - Answer the 7 symptom questions (energy/mood, fever, pain, wound condition, swelling/weight gain, medication adherence).
-   - Click **Submit Health Check-in**. The backend persists the check-in to SQLite and evaluates symptoms.
-3. **Clinical Triage & Flag Resolution:**
-   - Switch back to the hospital staff portal.
-   - Observe the updated check-in count and review flag generated for the patient.
-   - Click **Review Flag**, enter a clinical note (e.g., *"Contacted patient; instructed on diuretic dosage"*), and save.
-   - The flag status updates to **Reviewed** in the database and updates the patient's recovery timeline.
-4. **Machine Learning Model Interface:**
-   - On any patient chart, click **Test ML Readmission Interface**.
-   - The API returns a transparent structured response indicating that the model artifact is prepared and will be integrated in Phase 2.
-
----
-
-## 🔬 Testing & Quality Verification
-
-Run the automated backend test suite using `pytest`:
+In a second terminal, from the repository root:
 
 ```powershell
-cd "c:\Users\hp\OneDrive\Desktop\carebridge AI\backend"
-.\venv\Scripts\pytest -v tests\test_backend.py
+cd frontend
+npm ci
+Copy-Item .env.example .env.local
+npm run dev
 ```
 
-### Verified Test Cases:
-1. `test_health_endpoint`: Checks `GET /health` status 200.
-2. `test_patient_registration_and_password_hashing`: Validates user creation, role restriction, and salted PBKDF2 hashing.
-3. `test_patient_login`: Validates JWT token generation upon valid credentials.
-4. `test_login_invalid_password_rejected`: Ensures 401 Unauthorized for incorrect passwords.
-5. `test_protected_endpoint_rejects_unauthorized`: Verifies protected endpoints reject requests without a valid bearer token.
-6. `test_checkin_submission_and_symptom_flag_generation`: Confirms check-in persistence and heuristic flag generation.
-7. `test_privacy_patient_cannot_view_another_patient`: Confirms 403 Forbidden when a patient attempts to access another patient's chart.
-8. `test_hospital_staff_dashboard_and_flag_review`: Tests real aggregation of metrics and flag review note persistence.
-9. `test_ml_readmission_prediction_not_configured`: Validates transparent status reporting when ML artifact is unconfigured.
+The local frontend is at <http://localhost:5173/>. Its default API URL is `http://127.0.0.1:8000`; change `VITE_API_BASE_URL` in `frontend/.env.local` if your backend runs elsewhere. Restart Vite after changing environment variables.
 
----
+Backend API documentation is available at <http://127.0.0.1:8000/docs>, and the health endpoint is <http://127.0.0.1:8000/health>.
 
-## 🌐 Multilingual Check-in Translation
+### Local demo accounts
 
-Check-in translation uses a small offline phrasebook of synthetic Hindi, Marathi, Bengali, and Tamil medical sentences—no translation API or model download is required. Only the listed phrases translate; other notes remain saved in their original language and are marked untranslated. This is a demo, not a general or clinically validated translator. See [backend/README.md](./backend/README.md).
+These accounts are created by `python seed_data.py` in the local database:
 
----
+| Role | Email | Password |
+|---|---|---|
+| Hospital staff | `staff@carebridge.ai` | `Hospital123!` |
+| Patient | `aarav@example.com` | `Patient123!` |
+| Patient | `priya@example.com` | `Patient123!` |
+| Patient | `rajesh@example.com` | `Patient123!` |
+| Patient | `sunita@example.com` | `Patient123!` |
 
-## 🤖 Phase 2: Integrating the Random Forest Model
+These are public demo credentials, not secure accounts. Do not seed or use them in a public or production database.
 
-The backend is pre-wired to load a trained scikit-learn pipeline artifact without code refactoring:
-1. Train your model in scikit-learn using tabular clinical features: `age`, `fever`, `increased_pain`, `wound_redness_or_discharge`, `unusual_weight_gain_or_swelling`, `medication_adherence`, `days_post_discharge`.
-2. Save the artifact using `joblib.dump(pipeline, "backend/ml/artifacts/random_forest_readmission_v1.pkl")`.
-3. The service `app/services/readmission_model.py` automatically detects and loads the model on the next request.
+## Deploy to Render
+
+The root [`render.yaml`](./render.yaml) defines a Render Blueprint containing a PostgreSQL database, a FastAPI web service, and a static frontend service.
+
+1. Push the repository to GitHub and create a Blueprint in Render using this repository.
+2. Let Render create the services and complete their initial deployments.
+3. In the Render dashboard, copy the actual public URL shown for each service. Do not assume the example hostnames below if Render assigned different URLs.
+4. Configure the environment variables with the deployed service URLs:
+
+   **Frontend service**
+   - `VITE_API_BASE_URL`: `https://carebridge-api-yfs2.onrender.com`
+
+   **API service**
+   - `CORS_ORIGINS`: `https://carebridge-app-bxff.onrender.com`
+   - `FRONTEND_URL`: `https://carebridge-app-bxff.onrender.com` (used when generating reminder links)
+
+   The Blueprint supplies `DATABASE_URL` from the Render PostgreSQL database and generates `SECRET_KEY`. Keep secrets private.
+
+5. Redeploy the frontend after setting `VITE_API_BASE_URL` so the value is included in the frontend build. Redeploy the API after changing its environment variables.
+6. Confirm the API responds at <https://carebridge-api-yfs2.onrender.com/health>, then open and share the **frontend** at <https://carebridge-app-bxff.onrender.com/>. The API URL is not the app's website.
+
+The optional reminder scheduler is not created by the Blueprint. To enable it in production, create a separate Render Background Worker using `backend` as its root directory, `pip install -r requirements.txt` as its build command, and `python -m app.reminder_scheduler` as its start command. Configure its database, frontend URL, and SMTP settings in Render.
+
+The frontend also has a `frontend/vercel.json` file for a Vercel static deployment. If using Vercel, the API still needs to be deployed separately; set `VITE_API_BASE_URL` in Vercel and allow the deployed frontend origin in the API's `CORS_ORIGINS`.
+
+## Tests and build
+
+Run backend tests from the `backend` directory with the virtual environment activated:
+
+```powershell
+python -m pytest
+```
+
+Build the frontend from the `frontend` directory:
+
+```powershell
+npm ci
+npm run build
+```
+
+## Optional email reminders (local)
+
+Configure the `SMTP_*` settings and `FRONTEND_URL` in `backend/.env`, then, in a separate terminal from the `backend` directory with the virtual environment activated, run:
+
+```powershell
+python -m app.reminder_scheduler
+```
+
+To check reminders due now once instead of starting the scheduler:
+
+```powershell
+python -m app.reminder_scheduler --run-once
+```
+
+## Model integration
+
+The backend has an interface for a scikit-learn readmission model, but the trained model file is not included. See [`backend/ml/artifacts/README.md`](./backend/ml/artifacts/README.md) for the expected artifact location and integration notes.
