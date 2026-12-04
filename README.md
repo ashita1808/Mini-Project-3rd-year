@@ -43,6 +43,7 @@ backend/
     artifacts/    location for an optional trained model
   tests/          backend tests
   seed_data.py    local synthetic demo data
+  provision_hospital_staff.py  secure staff-account setup
 frontend/
   src/
     components/
@@ -133,6 +134,10 @@ The root [`render.yaml`](./render.yaml) defines a Render Blueprint containing a 
 The optional reminder scheduler is not created by the Blueprint. To enable it in production, create a separate Render Background Worker using `backend` as its root directory, `pip install -r requirements.txt` as its build command, and `python -m app.reminder_scheduler` as its start command. Configure its database, frontend URL, and SMTP settings in Render.
 
 The frontend also has a `frontend/vercel.json` file for a Vercel static deployment. If using Vercel, the API still needs to be deployed separately; set `VITE_API_BASE_URL` in Vercel and allow the deployed frontend origin in the API's `CORS_ORIGINS`.
+
+### Provision a hospital staff account
+
+The API creates database tables on startup but does not create user accounts. In the Render API service shell, run `python provision_hospital_staff.py` from the backend directory. It prompts for an email and password without echoing the password, creates only a hospital staff account, and refuses to overwrite an existing account. Do not use the local demo credentials or run `seed_data.py` against the deployed database.
 
 ## Tests and build
 
