@@ -11,9 +11,9 @@
 
 ---
 
-## ⚠️ Academic Prototype Disclaimer
+## ⚠️ Safety and Data Disclaimer
 
-> **IMPORTANT:** This application is strictly an educational prototype built for academic demonstration.  
+> **IMPORTANT:** This application is not intended for clinical decision-making.
 > - It utilizes **synthetic, fictional patient profiles** generated via a controlled seed script.  
 > - It contains **no protected health information (PHI)**.  
 > - It does **not** claim regulatory compliance with HIPAA, DISHA, or ISO medical device standards.  
