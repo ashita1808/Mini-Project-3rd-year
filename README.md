@@ -70,9 +70,23 @@ npm run dev -- --host 127.0.0.1
 
 The frontend API address is configured by `VITE_API_BASE_URL` in `frontend\.env.local`; the example points to `http://127.0.0.1:8000`. The backend SQLite file path can be overridden for isolated local testing with `CAREBRIDGE_DATABASE_PATH`; it always remains a SQLite file.
 
+## Deploy on Render
+
+The root `render.yaml` defines the backend API and frontend static site. To deploy:
+
+1. Commit and push the project, including `render.yaml`, to GitHub.
+2. In Render, choose **New + → Blueprint**, connect this repository, and select the branch containing the file.
+3. Review the Blueprint before applying it. The API uses Render's paid `0.5c-512mb` web-service plan and a 5 GB persistent disk; confirm the current charges in Render before creating the services.
+4. When Render prompts for `FRONTEND_URL`, enter the public frontend URL (normally `https://carebridge-frontend.onrender.com`, with no trailing slash). This value configures backend CORS too. The Blueprint wires the API URL into the frontend build automatically. If Render assigns a different frontend URL, use that exact URL.
+5. Open the frontend service URL. Register a hospital through `/register/hospital`, sign in, then use its invite code to register a patient and test a check-in. No demo accounts are created.
+
+The API writes its SQLite database to `/var/data/carebridge.db` on the persistent disk. Render's default filesystem is temporary, so do not remove the disk or change this path if you need to keep registrations and check-ins across restarts. SQLite on a Render disk is limited to one service instance; deploys briefly stop the service while the disk is attached. The Render database starts empty: the local `backend\carebridge.db` is not uploaded automatically. Keep local and Render data separate unless you deliberately transfer a backup.
+
+The local offline translation phrasebook is bundled with the frontend, so it does not need a third-party translation service or API key. It translates only its supported phrases and is not a general-purpose translator. Voice input still depends on browser speech-recognition support. Optional email reminders additionally require SMTP settings and a separately started scheduler; they are not enabled by this Blueprint.
+
 ## Existing features and limitations
 
-- Patient registration, login, dashboards, check-in history, symptom flags, medication adherence, and hospital review workflows use the local database.
+- Patient registration, login, dashboards, check-in history, symptom flags, medication adherence, and hospital review workflows use SQLite in local and Render deployments.
 - Voice input uses browser speech-recognition support where available.
 - Translation uses the bundled offline phrasebook for a limited set of phrases; it is not a general-purpose or clinically validated translator.
 - Email reminders are optional and require local SMTP configuration; the core application does not depend on an email service.
