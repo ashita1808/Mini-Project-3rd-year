@@ -13,6 +13,17 @@
 
 ---
 
+## Cloud Deployment
+
+The repository includes a Render Blueprint for the API and Vercel configuration for the frontend.
+
+1. Create a PostgreSQL database with a managed provider such as Neon.
+2. Deploy this repository on Render using `render.yaml`. Set `DATABASE_URL` to the database connection string, `CORS_ORIGINS` to the deployed frontend origin, and `FRONTEND_URL` to the same origin. Render generates `SECRET_KEY`.
+3. Deploy the `frontend` directory on Vercel. Set `VITE_API_BASE_URL` to the public Render API URL.
+4. Configure SMTP environment variables on a separate Render background worker if daily email reminders are needed. Start it with `python -m app.reminder_scheduler`.
+
+---
+
 ## 🏗️ System Architecture
 
 ```
