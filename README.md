@@ -11,14 +11,6 @@
 
 ---
 
-## ⚠️ Safety and Data Disclaimer
-
-> **IMPORTANT:** This application is not intended for clinical decision-making.
-> - It utilizes **synthetic, fictional patient profiles** generated via a controlled seed script.  
-> - It contains **no protected health information (PHI)**.  
-> - It does **not** claim regulatory compliance with HIPAA, DISHA, or ISO medical device standards.  
-> - It is **not** a clinical diagnostic tool. Symptom triage alerts are based on clinical heuristics designed to coordinate nursing follow-ups and emergency advisories.
-
 ---
 
 ## 🏗️ System Architecture
