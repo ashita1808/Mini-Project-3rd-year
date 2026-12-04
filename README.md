@@ -15,12 +15,34 @@
 
 ## Cloud Deployment
 
-The repository includes a Render Blueprint for the API and Vercel configuration for the frontend.
+The repository includes a Render Blueprint for the FastAPI API and Vercel configuration for the Vite frontend.
 
-1. Create a PostgreSQL database with a managed provider such as Neon.
-2. Deploy this repository on Render using `render.yaml`. Set `DATABASE_URL` to the database connection string, `CORS_ORIGINS` to the deployed frontend origin, and `FRONTEND_URL` to the same origin. Render generates `SECRET_KEY`.
-3. Deploy the `frontend` directory on Vercel. Set `VITE_API_BASE_URL` to the public Render API URL.
-4. Configure SMTP environment variables on a separate Render background worker if daily email reminders are needed. Start it with `python -m app.reminder_scheduler`.
+### 1. Create the database
+
+Create a PostgreSQL database with a managed provider such as Neon and copy its connection string. The backend accepts a `postgresql://` URL and configures the psycopg driver automatically.
+
+### 2. Deploy the API
+
+1. In Render, create a **Blueprint** from this GitHub repository. Render will read the root `render.yaml` file.
+2. Set the prompted environment variables:
+   - `DATABASE_URL`: the PostgreSQL connection string from your database provider.
+   - `CORS_ORIGINS`: the frontend origin, such as `https://your-app.vercel.app`.
+   - `FRONTEND_URL`: the same frontend origin.
+3. Render generates `SECRET_KEY` and uses the start command from the Blueprint.
+4. After deployment, check `https://<your-render-service>.onrender.com/health`.
+
+### 3. Deploy the frontend
+
+1. Import the same repository into Vercel and set the project root directory to `frontend`.
+2. The included `frontend/vercel.json` configures the Vite build and single-page routes.
+3. Set `VITE_API_BASE_URL` to your public Render API URL, for example `https://your-api.onrender.com`.
+4. Deploy, then update `CORS_ORIGINS` and `FRONTEND_URL` in Render to match the actual Vercel domain.
+
+### 4. Start email reminders (optional)
+
+In Render, create a separate **Background Worker** using the `backend` root directory. Use `pip install -r requirements.txt` as the build command and `python -m app.reminder_scheduler` as the start command. Set the worker's `DATABASE_URL` and `FRONTEND_URL` to match the API, and add the required `SMTP_*` mail-provider settings.
+
+Finally, open the Vercel site, register or sign in, and submit a check-in to verify the API connection.
 
 ---
 
