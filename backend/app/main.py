@@ -12,7 +12,7 @@ from sqlalchemy import text
 
 from app.config import settings
 from app.database import engine, get_db, init_db
-from app.routes import auth, patients, checkins, hospital, predictions
+from app.routes import auth, patients, checkins, hospital, predictions, reminders
 from app.schemas import HealthResponse
 
 
@@ -113,6 +113,7 @@ app.include_router(patients.router)
 app.include_router(checkins.router)
 app.include_router(hospital.router)
 app.include_router(predictions.router)
+app.include_router(reminders.router)
 
 
 if __name__ == "__main__":

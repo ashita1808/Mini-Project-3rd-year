@@ -108,6 +108,20 @@ INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 ```
 
+### Daily Check-in Email Reminders
+
+Set the `SMTP_*` values and `FRONTEND_URL` in `backend/.env`, then start the reminder worker in a separate terminal from the `backend` directory:
+
+```powershell
+python -m app.reminder_scheduler
+```
+
+The worker checks for due reminders every minute. Patients can enable reminders and set their local time and timezone from the patient dashboard. To check for reminders due at the current time once, run:
+
+```powershell
+python -m app.reminder_scheduler --run-once
+```
+
 ---
 
 ## 🧪 Testing the API Endpoints

@@ -4,6 +4,7 @@ schemas.py - Pydantic models for request validation and response serialization i
 
 from datetime import datetime
 from typing import List, Optional, Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import BaseModel, EmailStr, Field, ConfigDict, computed_field, field_validator
 from app.models import UserRole, FlagSeverity, FlagStatus
 from app.translation import normalize_language
@@ -178,6 +179,34 @@ class PatientResponse(BaseModel):
 class PatientDetailResponse(PatientResponse):
     checkins: List[CheckInResponse] = []
     flags: List[ReviewFlagResponse] = []
+
+
+class ReminderPreferencesUpdate(BaseModel):
+    enabled: bool = False
+    reminder_time: str = Field(default="09:00", description="Patient-local time in HH:MM format")
+    timezone: str = Field(default="Asia/Kolkata", max_length=100)
+
+    @field_validator("reminder_time")
+    @classmethod
+    def validate_reminder_time(cls, value: str) -> str:
+        try:
+            return datetime.strptime(value, "%H:%M").strftime("%H:%M")
+        except ValueError as exc:
+            raise ValueError("Reminder time must use HH:MM format.") from exc
+
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError("Timezone must be a valid IANA timezone.") from exc
+        return value
+
+
+class ReminderPreferencesResponse(ReminderPreferencesUpdate):
+    email: EmailStr
+    email_delivery_configured: bool
 
 
 # -----------------------------------------------------------------------------

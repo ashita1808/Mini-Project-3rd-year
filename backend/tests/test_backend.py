@@ -30,7 +30,17 @@ os.environ["DATABASE_URL"] = "sqlite:///./test_carebridge.db"
 
 from app.database import Base, get_db
 from app.main import app
-from app.models import User, Patient, CheckIn, ReviewFlag, UserRole, FlagStatus, FlagSeverity
+from app.models import (
+    User,
+    Patient,
+    CheckIn,
+    ReviewFlag,
+    ReminderDelivery,
+    ReminderPreference,
+    UserRole,
+    FlagStatus,
+    FlagSeverity,
+)
 from app.security import verify_password
 
 TEST_DATABASE_URL = "sqlite:///./test_carebridge.db"
@@ -265,3 +275,135 @@ def test_ml_readmission_prediction_not_configured():
     assert data["status"] == "not_configured"
     assert data["risk_score"] is None
     assert "ml/artifacts" in data["message"]
+
+
+def test_patient_can_update_daily_reminder_preferences():
+    registration = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Reminder Patient",
+            "email": "reminder.patient@example.com",
+            "password": "Reminder123!",
+            "age": 52,
+            "condition": "Recovery",
+            "discharge_date": "2026-12-01",
+        },
+    )
+    token = registration.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    initial = client.get("/api/reminders/preferences", headers=headers)
+    assert initial.status_code == 200
+    assert initial.json()["enabled"] is False
+    assert initial.json()["email"] == "reminder.patient@example.com"
+
+    updated = client.put(
+        "/api/reminders/preferences",
+        json={
+            "enabled": True,
+            "reminder_time": "08:30",
+            "timezone": "Asia/Kolkata",
+        },
+        headers=headers,
+    )
+    assert updated.status_code == 200
+    assert updated.json()["enabled"] is True
+    assert updated.json()["reminder_time"] == "08:30"
+    assert updated.json()["timezone"] == "Asia/Kolkata"
+
+    invalid_timezone = client.put(
+        "/api/reminders/preferences",
+        json={
+            "enabled": True,
+            "reminder_time": "08:30",
+            "timezone": "not-a-timezone",
+        },
+        headers=headers,
+    )
+    assert invalid_timezone.status_code == 422
+    disabled = client.put(
+        "/api/reminders/preferences",
+        json={
+            "enabled": False,
+            "reminder_time": "08:30",
+            "timezone": "Asia/Kolkata",
+        },
+        headers=headers,
+    )
+    assert disabled.status_code == 200
+    assert disabled.json()["enabled"] is False
+
+
+def test_daily_reminders_are_idempotent_and_skip_completed_checkins(monkeypatch):
+    from datetime import datetime, timezone
+    from app.services.daily_reminder_service import send_due_daily_reminders
+
+    db = TestingSessionLocal()
+    sent = []
+    now = datetime(2026, 12, 4, 3, 30, tzinfo=timezone.utc)
+
+    def create_patient(patient_code, email, completed_checkin=False):
+        user = User(
+            email=email,
+            password_hash="test-hash",
+            role=UserRole.PATIENT,
+        )
+        db.add(user)
+        db.flush()
+        patient = Patient(
+            patient_id=patient_code,
+            name=patient_code,
+            age=40,
+            condition="Recovery",
+            discharge_date="2026-12-01",
+            user_id=user.id,
+        )
+        db.add(patient)
+        db.flush()
+        db.add(
+            ReminderPreference(
+                patient_id=patient.id,
+                enabled=True,
+                reminder_time="09:00",
+                timezone="Asia/Kolkata",
+            )
+        )
+        if completed_checkin:
+            db.add(
+                CheckIn(
+                    patient_id=patient.id,
+                    submitted_at=datetime(2026, 12, 4, 1, 0),
+                    reported_mood="good",
+                )
+            )
+        return patient
+
+    try:
+        ready_patient = create_patient("REMINDER-READY", "reminder-ready@example.com")
+        completed_patient = create_patient(
+            "REMINDER-DONE",
+            "reminder-done@example.com",
+            completed_checkin=True,
+        )
+        db.commit()
+        monkeypatch.setattr(
+            "app.services.daily_reminder_service.send_daily_reminder",
+            lambda recipient, name: sent.append((recipient, name)),
+        )
+
+        assert send_due_daily_reminders(db, now) == 1
+        assert send_due_daily_reminders(db, now) == 0
+        assert sent == [("reminder-ready@example.com", "REMINDER-READY")]
+
+        ready_delivery = (
+            db.query(ReminderDelivery)
+            .filter(ReminderDelivery.patient_id == ready_patient.id)
+            .first()
+        )
+        assert ready_delivery.status == "sent"
+        assert ready_delivery.attempts == 1
+        assert db.query(ReminderDelivery).filter(
+            ReminderDelivery.patient_id == completed_patient.id
+        ).count() == 0
+    finally:
+        db.close()

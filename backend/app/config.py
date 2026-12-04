@@ -34,6 +34,24 @@ class Settings:
         os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440")
     )
 
+    # Daily check-in email reminders
+    FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+    SMTP_HOST: str = os.getenv("SMTP_HOST", "")
+    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USERNAME: str = os.getenv("SMTP_USERNAME", "")
+    SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "")
+    SMTP_FROM_EMAIL: str = os.getenv("SMTP_FROM_EMAIL", "")
+    SMTP_USE_TLS: bool = os.getenv("SMTP_USE_TLS", "True").lower() in (
+        "true",
+        "1",
+        "yes",
+    )
+    SMTP_USE_SSL: bool = os.getenv("SMTP_USE_SSL", "False").lower() in (
+        "true",
+        "1",
+        "yes",
+    )
+
     # CORS
     _cors_raw: str = os.getenv(
         "CORS_ORIGINS",

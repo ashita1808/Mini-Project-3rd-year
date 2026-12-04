@@ -13,12 +13,14 @@ import enum
 from typing import Optional
 from sqlalchemy import (
     Column,
+    Date,
     Integer,
     String,
     Boolean,
     DateTime,
     ForeignKey,
     Enum as SQLEnum,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 from app.database import Base
@@ -98,6 +100,12 @@ class Patient(Base):
         back_populates="patient",
         cascade="all, delete-orphan",
         order_by="desc(ReviewFlag.created_at)",
+    )
+    reminder_preference = relationship(
+        "ReminderPreference",
+        back_populates="patient",
+        uselist=False,
+        cascade="all, delete-orphan",
     )
 
     def __repr__(self) -> str:
@@ -194,3 +202,35 @@ class ReviewFlag(Base):
 
     def __repr__(self) -> str:
         return f"<ReviewFlag id={self.id} type='{self.flag_type}' severity='{self.severity}' status='{self.status}'>"
+
+
+class ReminderPreference(Base):
+    """Patient's opt-in settings for daily check-in email reminders."""
+    __tablename__ = "reminder_preferences"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    patient_id = Column(
+        Integer, ForeignKey("patients.id"), nullable=False, unique=True, index=True
+    )
+    enabled = Column(Boolean, nullable=False, default=False)
+    reminder_time = Column(String(5), nullable=False, default="09:00")
+    timezone = Column(String(100), nullable=False, default="Asia/Kolkata")
+
+    patient = relationship("Patient", back_populates="reminder_preference")
+
+
+class ReminderDelivery(Base):
+    """Tracks one reminder per patient-local calendar day and retry state."""
+    __tablename__ = "reminder_deliveries"
+    __table_args__ = (
+        UniqueConstraint("patient_id", "reminder_date", name="uq_reminder_patient_date"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    patient_id = Column(Integer, ForeignKey("patients.id"), nullable=False, index=True)
+    reminder_date = Column(Date, nullable=False)
+    status = Column(String(20), nullable=False, default="pending")
+    attempts = Column(Integer, nullable=False, default=0)
+    last_attempt_at = Column(DateTime(timezone=True), nullable=True)
+    sent_at = Column(DateTime(timezone=True), nullable=True)
+    error = Column(String(500), nullable=True)

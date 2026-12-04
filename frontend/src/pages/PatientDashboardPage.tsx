@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { patientService } from '../services/patientService';
 import { checkinService } from '../services/checkinService';
-import { Patient, CheckIn } from '../types';
+import { Patient, CheckIn, ReminderPreferences } from '../types';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 
 export const PatientDashboardPage: React.FC = () => {
@@ -11,6 +11,11 @@ export const PatientDashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [messageDraft, setMessageDraft] = useState('');
+  const [reminderPreferences, setReminderPreferences] =
+    useState<ReminderPreferences | null>(null);
+  const [savingReminders, setSavingReminders] = useState(false);
+  const [reminderMessage, setReminderMessage] = useState('');
+  const [reminderError, setReminderError] = useState('');
   const navigate = useNavigate();
 
   const continueWithMessage = (event: React.FormEvent) => {
@@ -25,12 +30,14 @@ export const PatientDashboardPage: React.FC = () => {
       setLoading(true);
       setErrorMessage('');
       try {
-        const [profile, history] = await Promise.all([
+        const [profile, history, preferences] = await Promise.all([
           patientService.getMyProfile(),
           checkinService.getMyCheckins(),
+          patientService.getReminderPreferences(),
         ]);
         setPatient(profile);
         setCheckins(history);
+        setReminderPreferences(preferences);
       } catch (err: any) {
         setErrorMessage(
           err.response?.data?.detail || 'Unable to load patient records from backend.'
@@ -42,6 +49,30 @@ export const PatientDashboardPage: React.FC = () => {
 
     fetchPatientData();
   }, []);
+
+  const saveReminderPreferences = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!reminderPreferences) return;
+
+    setSavingReminders(true);
+    setReminderMessage('');
+    setReminderError('');
+    try {
+      const saved = await patientService.updateReminderPreferences({
+        enabled: reminderPreferences.enabled,
+        reminder_time: reminderPreferences.reminder_time,
+        timezone: reminderPreferences.timezone,
+      });
+      setReminderPreferences(saved);
+      setReminderMessage('Your reminder preferences have been saved.');
+    } catch (err: any) {
+      setReminderError(
+        err.response?.data?.detail || 'Unable to save reminder preferences.'
+      );
+    } finally {
+      setSavingReminders(false);
+    }
+  };
 
   if (loading) {
     return <LoadingSpinner message="Retrieving your clinical profile and check-in history..." />;
@@ -153,6 +184,99 @@ export const PatientDashboardPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {reminderPreferences && (
+        <section className="dashboard-surface mb-4" aria-labelledby="reminder-settings-title">
+          <div className="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div>
+              <h2 id="reminder-settings-title" className="dashboard-section-title mb-1">
+                Daily email reminders
+              </h2>
+              <p className="text-muted small mb-0">
+                Reminder email: <strong>{reminderPreferences.email}</strong>
+              </p>
+            </div>
+            {!reminderPreferences.email_delivery_configured && (
+              <span className="badge bg-warning-subtle text-warning-emphasis">
+                Email service needs setup
+              </span>
+            )}
+          </div>
+
+          <form onSubmit={saveReminderPreferences}>
+            <div className="form-check form-switch mb-3">
+              <input
+                id="daily-reminders-enabled"
+                className="form-check-input"
+                type="checkbox"
+                role="switch"
+                checked={reminderPreferences.enabled}
+                onChange={(event) =>
+                  setReminderPreferences({
+                    ...reminderPreferences,
+                    enabled: event.target.checked,
+                  })
+                }
+              />
+              <label className="form-check-label fw-semibold" htmlFor="daily-reminders-enabled">
+                Send me an email if I have not checked in today
+              </label>
+            </div>
+
+            <div className="row g-3">
+              <div className="col-sm-4">
+                <label className="form-label" htmlFor="daily-reminder-time">
+                  Reminder time
+                </label>
+                <input
+                  id="daily-reminder-time"
+                  className="form-control"
+                  type="time"
+                  value={reminderPreferences.reminder_time}
+                  onChange={(event) =>
+                    setReminderPreferences({
+                      ...reminderPreferences,
+                      reminder_time: event.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+              <div className="col-sm-8">
+                <label className="form-label" htmlFor="daily-reminder-timezone">
+                  Timezone
+                </label>
+                <input
+                  id="daily-reminder-timezone"
+                  className="form-control"
+                  type="text"
+                  value={reminderPreferences.timezone}
+                  onChange={(event) =>
+                    setReminderPreferences({
+                      ...reminderPreferences,
+                      timezone: event.target.value,
+                    })
+                  }
+                  placeholder="Asia/Kolkata"
+                  required
+                />
+                <small className="text-muted">Use an IANA timezone such as Asia/Kolkata.</small>
+              </div>
+            </div>
+
+            {reminderMessage && <div className="alert alert-success py-2 mt-3 mb-0">{reminderMessage}</div>}
+            {reminderError && <div className="alert alert-danger py-2 mt-3 mb-0">{reminderError}</div>}
+            {!reminderPreferences.email_delivery_configured && (
+              <p className="text-muted small mt-3 mb-0">
+                Configure SMTP settings in the backend environment before starting the reminder worker.
+              </p>
+            )}
+            <button type="submit" className="btn btn-outline-primary mt-3" disabled={savingReminders}>
+              {savingReminders ? 'Saving…' : 'Save reminder settings'}
+            </button>
+          </form>
+        </section>
+      )}
 
       {/* Status Overview Cards */}
       <div className="row g-3 mb-4">

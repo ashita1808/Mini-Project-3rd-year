@@ -88,6 +88,14 @@ export interface PatientDetail extends Patient {
   flags: ReviewFlag[];
 }
 
+export interface ReminderPreferences {
+  enabled: boolean;
+  reminder_time: string;
+  timezone: string;
+  email: string;
+  email_delivery_configured: boolean;
+}
+
 export interface HospitalDashboardData {
   total_patients: number;
   checkins_completed: number;
