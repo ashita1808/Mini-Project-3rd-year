@@ -38,6 +38,17 @@ On its first run, the script creates a Python virtual environment, installs back
 | API documentation | <http://127.0.0.1:8000/docs> |
 | Health check | <http://127.0.0.1:8000/health> |
 
+### Verify the local application
+
+With both terminal windows still running, open a third PowerShell window and check that the frontend responds with HTTP 200 and the API reports a healthy status:
+
+```powershell
+Invoke-WebRequest http://127.0.0.1:5173 | Select-Object StatusCode
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+
+The health response should include `"status": "healthy"` and `"database": "sqlite"`. To verify the main application flow, register a hospital, sign in to get its patient invite code, register a patient with that code, and submit a check-in. Confirm the check-in appears in the hospital dashboard.
+
 To stop the application, close both terminal windows.
 
 ## Manual startup (alternative)
